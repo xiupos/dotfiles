@@ -2,7 +2,7 @@
 
 % math and physics
 \usepackage{mathtools, amsthm, bm, mathrsfs, arydshln, nicematrix}
-% arydshln が消す longtable (v4.24~) の表のリンク先を戻す
+% Restore longtable (v4.24+) table link targets removed by arydshln
 \usepackage{etoolbox}
 \makeatletter
 \AtBeginDocument{%
@@ -77,5 +77,6 @@
   \DeclareRobustCommand{\.}[1]{\ifmmode\dot{#1}\else\origdot{#1}\fi}
   \DeclareRobustCommand{\"}[1]{\ifmmode\ddot{#1}\else\origddot{#1}\fi}
 }
+\newcommand{\relmiddle}[1]{\mathrel{}\middle#1\mathrel{}}
 
 %%% END OF common.sty
