@@ -14,7 +14,6 @@ variables:
   biblatexoptions: [language=english]
 
 number-sections: true
-shift-heading-level-by: -1
 listings: true
 metadata:
   cref: true

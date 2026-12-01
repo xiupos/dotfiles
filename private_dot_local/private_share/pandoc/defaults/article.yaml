@@ -10,6 +10,7 @@ variables:
     - hmarginratio=1:1
 
 top-level-division: section
+shift-heading-level-by: -1
 
 include-in-header:
   - ${.}/../includes/common.sty

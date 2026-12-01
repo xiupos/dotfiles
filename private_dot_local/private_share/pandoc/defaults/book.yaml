@@ -4,7 +4,7 @@ defaults:
 variables:
   documentclass: book
 
-top-level-division: chapter
+top-level-division: part
 toc: true
 
 include-in-header:

@@ -164,6 +164,7 @@ yay -S \
 ```
 
 - https://extensions.gnome.org/extension/6307/quake-terminal/
+- https://extensions.gnome.org/extension/6385/steal-my-focus-window/
 - battery health charging: run the extension's installer (polkit rule)
 
 ## gdm
