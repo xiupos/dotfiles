@@ -1,0 +1,12 @@
+#:schema https://yazi-rs.github.io/schemas/yazi.json
+
+# git status signs (plugin yazi-rs/plugins:git)
+[[plugin.prepend_fetchers]]
+url = "*"
+run = "git"
+group = "git"
+
+[[plugin.prepend_fetchers]]
+url = "*/"
+run = "git"
+group = "git"

@@ -1,0 +1,13 @@
+#:schema https://yazi-rs.github.io/schemas/keymap.json
+
+[mgr]
+prepend_keymap = [
+	{ on = "Q", run = "quit", desc = "Exit and cd the shell here (with y)" },
+	{ on = "q", run = "quit --no-cwd-file", desc = "Exit without cd" },
+
+	{ on = ["s", "s"], run = "search --via=fd", desc = "Search names via fd" },
+	{ on = ["s", "i"], run = 'search --via=fd --args="--no-ignore-vcs"', desc = "Search names via fd, ignored files too" },
+	{ on = ["S", "s"], run = "search --via=rg", desc = "Search contents via ripgrep" },
+	{ on = ["S", "i"], run = 'search --via=rg --args="--no-ignore"', desc = "Search contents via ripgrep, ignored files too" },
+	{ on = ["S", "a"], run = 'search --via=rga --args="--no-ignore"', desc = "Search contents via ripgrep-all (PDF etc.)" },
+]

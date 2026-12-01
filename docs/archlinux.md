@@ -199,8 +199,11 @@ login [github](https://github.com/)
 ## terminals
 
 ```bash
-yay -S zsh tmux-git foot
-yay -S jq rsync meson
+yay -S zsh tmux foot
+yay -S rsync meson
+
+# yazi/fzf previews of videos, PDFs
+yay -S ffmpeg imagemagick poppler
 
 chsh -s $(which zsh)
 ```

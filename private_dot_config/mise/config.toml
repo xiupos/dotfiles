@@ -15,12 +15,27 @@ yarn = "latest"
 "github:aristocratos/btop" = "latest"
 claude = "latest"
 fastfetch = "latest"
+fzf = "latest"
 gh = "latest"
 just = "latest"
 rclone = "latest"
 typst = "latest"
 usage = "latest"
+yazi = "latest"
 yt-dlp = "latest"
+
+# search / navigation (fzf, yazi)
+7zip = "latest"
+fd = "latest"
+jq = "latest"
+resvg = "latest"
+ripgrep = "latest"
+ripgrep-all = "latest"
+zoxide = "latest"
+
+# image previews in fzf, also over ssh; no static build, so from conda-forge (~270M)
+# (ffmpeg, imagemagick, poppler for video/PDF previews: from the distribution, docs/archlinux.md)
+"conda:chafa" = "latest"
 
 # secrets
 age = "latest"
