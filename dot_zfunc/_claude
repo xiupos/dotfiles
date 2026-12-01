@@ -1,0 +1,6 @@
+#compdef claude
+
+# claude has no completion script; parse its --help, minus wrapped description
+# lines that start with an option name (e.g. "--system-prompt[-file],")
+zstyle ':completion:*:claude:*' command 'claude --help | grep -vE "^ {6,}-"'
+_gnu_generic "$@"
