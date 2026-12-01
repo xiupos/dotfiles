@@ -32,18 +32,16 @@ zstyle ':completion:*' use-cache on
 
 # keybindings
 bindkey -e
-bindkey '^[[Z' reverse-menu-complete
-bindkey -M menuselect '^I' down-line-or-history
-bindkey -M menuselect '^[[Z' up-line-or-history
 bindkey '^[[A' history-substring-search-up
 bindkey '^[[B' history-substring-search-down
-bindkey '^F' autosuggest-accept
+bindkey '^[[Z' reverse-menu-complete
 bindkey '^[[3~' delete-char
+bindkey '^[[3;5~' kill-word
 bindkey '^[[H' beginning-of-line '^[OH' beginning-of-line '^[[1~' beginning-of-line
 bindkey '^[[F' end-of-line '^[OF' end-of-line '^[[4~' end-of-line
 bindkey '^[[2~' overwrite-mode
-bindkey '^[[5~' history-beginning-search-backward
-bindkey '^[[6~' history-beginning-search-forward
+bindkey '^[[5~' beginning-of-buffer-or-history
+bindkey '^[[6~' end-of-buffer-or-history
 bindkey '^[[1;5D' backward-word '^[[1;5C' forward-word
 
 # import ~/.config/shell/*.sh, ~/.zsh.d/*.zsh
