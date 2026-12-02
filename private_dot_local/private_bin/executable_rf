@@ -1,0 +1,141 @@
+#!/usr/bin/env bash
+# rf: browse a refdir library with fzf
+#   rf [-s ORDER] [WORD...]
+#     WORD...: only what `refdir find WORD...` lists
+#     ORDER: key (default), year (newest first, then by month), title, author (first author's family name)
+# Enter: open PDF / Ctrl-E: edit entry.bib / Ctrl-T: change tags / Ctrl-Y: copy key
+# Ctrl-S: cycle order key -> year -> title -> author
+set -euo pipefail
+
+: "${REFDIR:?REFDIR is not set}"
+export REFDIR
+
+orders=(key year title author)
+
+# Month of each entry: key, year the month came with (empty for `month`), month (01-12).
+# From `month` (jun, June, 6), else `date` (2008-06), else eprint (0806.4748, hep-th/9711200)
+months() {
+	awk '
+		FNR == 1 { key = FILENAME; sub(/\/entry\.bib$/, "", key); sub(/.*\//, "", key) }
+		{
+			line = tolower($0)
+			if (line !~ /^[ \t]*(month|date|eprint)[ \t]*=/) next
+			field = line; sub(/^[ \t]*/, "", field); sub(/[ \t]*=.*/, "", field)
+			v = line; sub(/^[^=]*=/, "", v); gsub(/[{}" \t,]/, "", v)
+			if (field == "month") {
+				m = index("janfebmaraprmayjunjulaugsepoctnovdec", substr(v, 1, 3))
+				m = m ? (m + 2) / 3 : int(v)
+				if (m >= 1 && m <= 12) { month[key] = sprintf("%02d", m); from[key] = "" }
+			} else if (field == "date" && v ~ /^[0-9][0-9][0-9][0-9]-[0-9][0-9]/) {
+				dmonth[key] = substr(v, 6, 2); dyear[key] = substr(v, 1, 4)
+			} else if (field == "eprint") {
+				if (v ~ /^[0-9][0-9][0-9][0-9]\./) ym = substr(v, 1, 4)
+				else if (v ~ /\/[0-9][0-9][0-9][0-9]/) { ym = v; sub(/.*\//, "", ym); ym = substr(ym, 1, 4) }
+				else next
+				yy = substr(ym, 1, 2) + 0
+				emonth[key] = substr(ym, 3, 2); eyear[key] = (yy >= 91 ? 1900 : 2000) + yy
+			}
+		}
+		END {
+			for (k in month) print k "\t\t" month[k]
+			for (k in dmonth) if (!(k in month)) print k "\t" dyear[k] "\t" dmonth[k]
+			for (k in emonth) if (!(k in month) && !(k in dmonth)) print k "\t" eyear[k] "\t" emonth[k]
+		}
+	' "$REFDIR"/*/entry.bib 2>/dev/null
+}
+
+# Sorted list as author, year, title, key, aligned by display width.
+# Keys have no white space (FORMAT.md), so {-1} is the key.
+# Entries missing the sort field go last; ties go by key
+list() {
+	local order=$1 table=/dev/null
+	shift
+	if [[ $order == year ]]; then
+		table=$(mktemp)
+		months >"$table"
+	fi
+	if (($#)); then refdir find "$@"; else refdir ls; fi \
+		| awk -F'\t' -v order="$order" '
+		# Month table (only for year order)
+		FILENAME != "-" { mfrom[$1] = $2; mm[$1] = $3; next }
+		{
+			missing = 0; sk = ""
+			if (order == "year") {
+				missing = ($3 !~ /^[0-9]+/)
+				# A month from date or eprint counts only if its year matches
+				m = ($1 in mm && (mfrom[$1] == "" || mfrom[$1] == int($3))) ? mm[$1] : 0
+				sk = sprintf("%06d%02d", 999999 - int($3), 99 - m)
+			} else if (order == "title") {
+				missing = ($4 == ""); sk = tolower($4)
+			} else if (order == "author") {
+				# Byline is "H. Abe et al.": family name is the last word
+				b = $2; sub(/ et al\.$/, "", b)
+				n = split(b, w, " "); missing = (n == 0); sk = tolower(w[n])
+			}
+			print missing "\t" sk "\t" tolower($1) "\t" $0
+		}' "$table" - \
+		| sort -t $'\t' -k1,1n -k2,2 -k3,3 \
+		| cut -f4- \
+		| awk -F'\t' -v OFS='\t' '{for (i = 1; i <= NF; i++) if ($i == "") $i = "-"; print $2, $3, $4, $1}' \
+		| column -t -s $'\t' -o '  '
+	if [[ $table != /dev/null ]]; then rm -f "$table"; fi
+}
+
+# For reload: current order is in the state file
+if [[ ${1:-} == --list ]]; then
+	state=$2
+	shift 2
+	list "$(<"$state")" "$@"
+	exit
+fi
+# For Ctrl-S: advance to the next order and print it
+if [[ ${1:-} == --next ]]; then
+	current=$(<"$2")
+	for i in "${!orders[@]}"; do
+		if [[ ${orders[i]} == "$current" ]]; then
+			next=${orders[(i + 1) % ${#orders[@]}]}
+		fi
+	done
+	echo "${next:-key}" >"$2"
+	echo "${next:-key}"
+	exit
+fi
+
+order=key
+if [[ ${1:-} == -s ]]; then
+	order=${2:?-s takes key, year, title, or author}
+	shift 2
+fi
+if [[ " ${orders[*]} " != *" $order "* ]]; then
+	echo "rf: order is key, year, title, or author" >&2
+	exit 2
+fi
+
+state=$(mktemp)
+trap 'rm -f "$state"' EXIT
+echo "$order" >"$state"
+
+if command -v bat >/dev/null; then
+	preview='bat --color=always --style=plain -l bib "$REFDIR"/{-1}/entry.bib'
+else
+	preview='cat "$REFDIR"/{-1}/entry.bib'
+fi
+
+if command -v wl-copy >/dev/null; then copy=wl-copy; else copy='xclip -selection clipboard'; fi
+
+# Quoted commands for the bindings
+reload="$(printf '%q ' "$0" --list "$state" "$@")"
+next="$(printf '%q ' "$0" --next "$state")"
+keys='Enter: open  C-e: edit  C-t: tags  C-y: copy key  C-s: order'
+
+# Bindings are bash, so run them with bash, not $SHELL
+list "$order" "$@" | fzf \
+	--with-shell 'bash -c' \
+	--with-nth=..-2 \
+	--preview "$preview" \
+	--header "$keys  [$order]" \
+	--bind 'enter:execute-silent(refdir open {-1})' \
+	--bind 'ctrl-e:execute(${EDITOR:-vi} "$REFDIR"/{-1}/entry.bib)+reload('"$reload"')' \
+	--bind 'ctrl-t:execute(refdir tag {-1}; read -rp "+TAG / -TAG: " -a t && refdir tag {-1} "${t[@]}")+reload('"$reload"')' \
+	--bind "ctrl-y:execute-silent(printf %s {-1} | $copy)" \
+	--bind 'ctrl-s:transform-header(echo "'"$keys"'  [$('"$next"')]")+reload('"$reload"')'
