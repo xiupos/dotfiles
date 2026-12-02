@@ -25,7 +25,7 @@ yazi = "latest"
 yt-dlp = "latest"
 
 # search / navigation (fzf, yazi)
-7zip = "latest"
+"aqua:ip7z/7zip" = "latest"
 fd = "latest"
 jq = "latest"
 resvg = "latest"

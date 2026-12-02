@@ -8,7 +8,9 @@ setopt share_history hist_ignore_all_dups hist_ignore_space hist_reduce_blanks
 setopt autocd extendedglob interactive_comments no_beep
 
 # antidote - https://github.com/mattmc3/antidote
-has_fzf() { (( $+commands[fzf] )) }
+# fzf comes from mise, whose PATH is set only later (~/.config/shell/mise.sh);
+# fzf-tab is deferred until after that, so the mise shim is enough here
+has_fzf() { (( $+commands[fzf] )) || [[ -x ~/.local/share/mise/shims/fzf ]] }
 zstyle ':antidote:bundle' use-friendly-names on
 if [[ -r ~/.local/share/antidote/antidote.zsh ]]; then
   source ~/.local/share/antidote/antidote.zsh
