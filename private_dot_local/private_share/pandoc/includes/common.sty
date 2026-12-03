@@ -27,8 +27,30 @@
 }
 
 % layout
-\usepackage{tcolorbox, longtable, booktabs, subfig, caption, multicol, pdfpages}
+\usepackage{tcolorbox, longtable, booktabs, subcaption, caption, multicol, pdfpages}
 \captionsetup[figure]{margin=2em}
+\captionsetup[subfigure]{margin=0.5em}
+% pandoc-crossref subfigures (its header-includes are dropped by include-in-header)
+\makeatletter
+\@ifundefined{pandoccrossrefsubfigures}{%
+\newcounter{pandoccrossref@subfigures@footnote@counter}
+\newenvironment{pandoccrossrefsubfigures}{%
+\setcounter{pandoccrossref@subfigures@footnote@counter}{0}
+\begin{figure}\centering%
+\gdef\global@pandoccrossref@subfigures@footnotes{}%
+\DeclareRobustCommand{\footnote}[1]{\footnotemark%
+\stepcounter{pandoccrossref@subfigures@footnote@counter}%
+\ifx\global@pandoccrossref@subfigures@footnotes\empty%
+\gdef\global@pandoccrossref@subfigures@footnotes{{##1}}%
+\else%
+\g@addto@macro\global@pandoccrossref@subfigures@footnotes{, {##1}}%
+\fi}}%
+{\end{figure}%
+\addtocounter{footnote}{-\value{pandoccrossref@subfigures@footnote@counter}}
+\@for\f:=\global@pandoccrossref@subfigures@footnotes\do{\stepcounter{footnote}\footnotetext{\f}}%
+\gdef\global@pandoccrossref@subfigures@footnotes{}}
+}{}
+\makeatother
 \usepackage{mdframed, colortbl, sidecap}
 \renewcommand{\baselinestretch}{1.08}
 \providecommand{\inhibitglue}{}
