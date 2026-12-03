@@ -4,6 +4,7 @@ VS Code 標準の Markdown プレビューを、Pandoc（`-d article-ja` / `-d b
 
 - ` ```tikz ` のブロックを、本物の pdflatex で描いた図にする
 - 段落に1つだけの画像を、alt をキャプションにした図にする
+- PDF の画像を PNG にして表示する
 - 脚注を文書の末尾ではなく、参照した節の終わりに出す
 
 図番号の表示と `[@fig:…]` の解決はしない（PDF では pandoc-crossref が行う）。
@@ -70,6 +71,13 @@ VS Code 標準の Markdown プレビューを、Pandoc（`-d article-ja` / `-d b
 - 段落に画像が1つだけで alt が空でなければ図にして、alt を Markdown としてキャプションに描く（Pandoc の implicit_figures）。
   文中の画像、alt が空の画像、リンクの中の画像、詰まったリストの中の画像は図にしない。
 - 画像の直後の `{#fig:x}` などの Pandoc の属性は、本文から消す（プレビューでは使わない）。
+- pandoc-crossref のサブ図（`<div id="fig:…">` の中で画像を並べた段落）は、画像をそれぞれ普通の図にして縦に並べる
+  （横には並べない）。div の最後の段落（全体のキャプション）は普通の段落のまま。`<div>` の後と `</div>` の前には空行が要る
+  （ないと CommonMark では中身が生の HTML になる）。
+- `src` がローカルの `.pdf` の画像（`![…](outputs/fig.pdf)`）は、`pdftocairo` で 1 ページ目を PNG（192 dpi、表示は半分の大きさ）にして
+  data URI で埋め込む（webview の `<img>` は PDF を表示できず、拡張のキャッシュは webview から読めないため）。
+  点の多い図でも重くならないよう SVG ではなく PNG にする。結果はファイルのパス・更新時刻・大きさをキーにキャッシュし、
+  PDF を書き換えると描き直す。信頼されていないワークスペースでは変換しない。
 
 ## 脚注
 

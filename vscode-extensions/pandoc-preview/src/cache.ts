@@ -2,17 +2,17 @@
 
 import * as fs from "node:fs";
 import * as path from "node:path";
-import type { RenderResult } from "./tex.ts";
+import type { Result } from "./tex.ts";
 
 export class ResultCache {
   dir: string;
-  private mem = new Map<string, RenderResult>();
+  private mem = new Map<string, Result>();
 
   constructor(dir: string) {
     this.dir = dir;
   }
 
-  get(key: string): RenderResult | undefined {
+  get(key: string): Result | undefined {
     if (!this.mem.has(key)) {
       try {
         this.mem.set(key, JSON.parse(fs.readFileSync(path.join(this.dir, key + ".json"), "utf8")));
@@ -23,7 +23,7 @@ export class ResultCache {
     return this.mem.get(key);
   }
 
-  set(key: string, r: RenderResult): void {
+  set(key: string, r: Result): void {
     this.mem.set(key, r);
     if (!r.ok && r.transient) return;
     fs.mkdirSync(this.dir, { recursive: true });
@@ -47,19 +47,19 @@ export class ResultCache {
  */
 export class Scheduler {
   private pending = new Map<string, { key: string; timer: NodeJS.Timeout }>();
-  private queue: { key: string; job: () => Promise<RenderResult> }[] = [];
+  private queue: { key: string; job: () => Promise<Result> }[] = [];
   private running = new Set<string>();
   cache: ResultCache;
   concurrency: () => number;
-  onDone: (r: RenderResult) => void;
+  onDone: (r: Result) => void;
 
-  constructor(cache: ResultCache, concurrency: () => number, onDone: (r: RenderResult) => void) {
+  constructor(cache: ResultCache, concurrency: () => number, onDone: (r: Result) => void) {
     this.cache = cache;
     this.concurrency = concurrency;
     this.onDone = onDone;
   }
 
-  request(slot: string, key: string, delay: number, job: () => Promise<RenderResult>): void {
+  request(slot: string, key: string, delay: number, job: () => Promise<Result>): void {
     if (this.pending.get(slot)?.key === key || this.scheduled(key)) return;
     clearTimeout(this.pending.get(slot)?.timer);
     const timer = setTimeout(() => {
@@ -80,7 +80,7 @@ export class Scheduler {
       const { key, job } = this.queue.shift()!;
       this.running.add(key);
       job()
-        .catch((e): RenderResult => ({ ok: false, message: String(e?.message ?? e), detail: "", transient: "error" }))
+        .catch((e): Result => ({ ok: false, message: String(e?.message ?? e), detail: "", transient: "error" }))
         .then((r) => (this.cache.set(key, r), this.onDone(r)))
         .finally(() => (this.running.delete(key), this.pump()));
     }

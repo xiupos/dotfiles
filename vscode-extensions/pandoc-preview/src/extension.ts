@@ -6,7 +6,7 @@ import { figurePlugin } from "./figure.ts";
 import { footnotePlugin } from "./footnote.ts";
 import { tikzPlugin, type TikzBlock } from "./tikz.ts";
 import { loadUnicodeMath, type UnicodeMath } from "./unicode.ts";
-import { buildPreamble, compile, resolvePath, Formats, sha256, type Preamble, type RenderResult } from "./tex.ts";
+import { buildPreamble, compile, pdfToPng, resolvePath, Formats, PDF_DPI, sha256, type Preamble, type Result } from "./tex.ts";
 
 const esc = (s: string) => s.replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
 
@@ -20,8 +20,8 @@ function prepareSvg(svg: string, prefix: string, scale: number): string {
     .replace(/url\(#([^)]+)\)/g, `url(#${prefix}-$1)`);
 }
 
-const errorHtml = (r: { message: string; detail: string }) =>
-  `<div class="tikz-error"><div class="tikz-error-title">TikZ: ${esc(r.message)}</div>${r.detail ? `<pre>${esc(r.detail)}</pre>` : ""}</div>`;
+const errorHtml = (r: { message: string; detail: string }, what = "TikZ") =>
+  `<div class="tikz-error"><div class="tikz-error-title">${what}: ${esc(r.message)}</div>${r.detail ? `<pre>${esc(r.detail)}</pre>` : ""}</div>`;
 
 export function activate(context: vscode.ExtensionContext) {
   const out = vscode.window.createOutputChannel("TikZ");
@@ -51,7 +51,7 @@ export function activate(context: vscode.ExtensionContext) {
   const scheduler = new Scheduler(
     cache,
     () => vscode.workspace.getConfiguration("tikz").get("render.concurrency", 2),
-    (r: RenderResult) => {
+    (r: Result) => {
       if (!r.ok && r.transient === "missing-command" && !notified) {
         notified = true;
         vscode.window.showErrorMessage(`TikZ: ${r.message}`);
@@ -89,18 +89,46 @@ export function activate(context: vscode.ExtensionContext) {
     const slot = `${doc ?? ""}#${block.line}`;
     const key = sha256(version, preamble.hash, code);
     const result = cache.get(key);
-    if (result?.ok) {
+    if (result?.ok && "svg" in result) {
       const svg = prepareSvg(result.svg, `tikz-${key.slice(0, 10)}`, c.get("preview.scale", 1.3));
       lastGood.set(slot, svg);
       return figure("ok", svg);
     }
     const stale = lastGood.has(slot) ? `<div class="tikz-stale">${lastGood.get(slot)}</div>` : "";
-    if (result) return figure("error", errorHtml(result) + stale);
+    if (result && !result.ok) return figure("error", errorHtml(result) + stale);
 
     const tex = { pdflatex: c.get("path.pdflatex", "pdflatex"), pdftocairo: c.get("path.pdftocairo", "pdftocairo"), timeout: c.get("render.timeout", 20000) };
     const dirs = [workspace, doc?.scheme === "file" ? path.dirname(doc.fsPath) : undefined].filter((d) => d !== undefined);
     scheduler.request(slot, key, c.get("render.delay", 500), () => compile(code, preamble, formats, tex, dirs));
     return figure("pending", stale || `<div class="tikz-placeholder">Rendering TikZ…</div>`);
+  }
+
+  /** A local PDF image as PNG, or undefined for the usual image rule. */
+  function renderPdf(src: string, alt: string, env: any): string | undefined {
+    const doc: vscode.Uri | undefined = env.currentDocument instanceof vscode.Uri ? env.currentDocument : undefined;
+    if (!vscode.workspace.isTrusted || doc?.scheme !== "file") return undefined;
+    let file: string;
+    let stat: fs.Stats;
+    try {
+      file = path.resolve(path.dirname(doc.fsPath), decodeURIComponent(src.replace(/[?#].*$/, "")));
+      stat = fs.statSync(file);
+    } catch {
+      return undefined; // missing file
+    }
+    const c = vscode.workspace.getConfiguration("tikz", doc);
+    const slot = `${doc}#pdf:${file}`;
+    const key = sha256(version, "pdf", file, String(stat.mtimeMs), String(stat.size));
+    const result = cache.get(key);
+    if (result?.ok && "png" in result) {
+      const img = `<img src="data:image/png;base64,${result.png}" alt="${esc(alt)}" width="${Math.round((result.width * 96) / PDF_DPI)}">`;
+      lastGood.set(slot, img);
+      return img;
+    }
+    const stale = lastGood.has(slot) ? `<span class="tikz-stale">${lastGood.get(slot)}</span>` : "";
+    if (result && !result.ok) return errorHtml(result, "PDF") + stale;
+    const tex = { pdflatex: "", pdftocairo: c.get("path.pdftocairo", "pdftocairo"), timeout: c.get("render.timeout", 20000) };
+    scheduler.request(slot, key, 0, () => pdfToPng(file, tex));
+    return stale || `<span class="tikz-placeholder">Rendering PDF…</span>`;
   }
 
   context.subscriptions.push(
@@ -131,7 +159,7 @@ export function activate(context: vscode.ExtensionContext) {
   return {
     extendMarkdownIt(md: any) {
       tikzPlugin(md, (block, env) => renderFigure(block, env, md));
-      figurePlugin(md);
+      figurePlugin(md, renderPdf);
       footnotePlugin(md);
       return md;
     },

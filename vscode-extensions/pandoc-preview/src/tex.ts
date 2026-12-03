@@ -16,12 +16,15 @@ export interface TexConfig {
   timeout: number;
 }
 
-export type RenderResult =
-  | { ok: true; svg: string }
-  /** `transient` failures are not written to disk and are retried after a configuration change. */
-  | { ok: false; message: string; detail: string; transient?: "missing-command" | "timeout" | "error" };
+/** `transient` failures are not written to disk and are retried after a configuration change. */
+export type Failure = { ok: false; message: string; detail: string; transient?: "missing-command" | "timeout" | "error" };
+export type RenderResult = { ok: true; svg: string } | Failure;
+/** Base64 PNG at `PDF_DPI` and its width in pixels. */
+export type PngResult = { ok: true; png: string; width: number } | Failure;
+/** What the cache keeps. */
+export type Result = RenderResult | PngResult;
 
-const fail = (message: string, detail = "", transient?: "missing-command" | "timeout" | "error"): RenderResult => ({ ok: false, message, detail, transient });
+const fail = (message: string, detail = "", transient?: Failure["transient"]): Failure => ({ ok: false, message, detail, transient });
 
 // ---- preamble
 
@@ -96,7 +99,7 @@ function run(cmd: string, args: string[], cwd: string, timeout: number, dirs: st
 }
 
 /** The failure of a run that did not start or did not finish. */
-function runFailure(r: Run, cmd: string, setting: string, timeout: number): RenderResult | undefined {
+function runFailure(r: Run, cmd: string, setting: string, timeout: number): Failure | undefined {
   if (r.error?.code === "ENOENT") return fail(`command not found: ${cmd} (setting ${setting})`, "", "missing-command");
   if (r.error) return fail(r.error.message, "", "error");
   if (r.timedOut) return fail(`${path.basename(cmd)} timed out after ${timeout} ms (setting tikz.render.timeout)`, "", "timeout");
@@ -190,6 +193,27 @@ export async function compile(code: string, preamble: Preamble, formats: Formats
     if (cf) return cf;
     if (c.code !== 0) return fail(`pdftocairo failed (exit ${c.code})`, c.output.trim());
     return { ok: true, svg: fs.readFileSync(path.join(tmp, "fig.svg"), "utf8") };
+  } finally {
+    fs.rmSync(tmp, { recursive: true, force: true });
+  }
+}
+
+// ---- PDF images
+
+/** 2 × 96 dpi, shown at half size. */
+export const PDF_DPI = 192;
+
+/** The first page of a PDF as PNG. */
+export async function pdfToPng(file: string, cfg: TexConfig): Promise<PngResult> {
+  const tmp = fs.mkdtempSync(path.join(os.tmpdir(), "pdfimg-"));
+  try {
+    const args = ["-png", "-singlefile", "-f", "1", "-l", "1", "-r", String(PDF_DPI), file, path.join(tmp, "fig")];
+    const c = await run(cfg.pdftocairo, args, tmp, cfg.timeout);
+    const cf = runFailure(c, cfg.pdftocairo, "tikz.path.pdftocairo", cfg.timeout);
+    if (cf) return cf;
+    if (c.code !== 0 || !fs.existsSync(path.join(tmp, "fig.png"))) return fail(`pdftocairo failed (exit ${c.code})`, c.output.trim());
+    const png = fs.readFileSync(path.join(tmp, "fig.png"));
+    return { ok: true, png: png.toString("base64"), width: png.readUInt32BE(16) }; // IHDR width
   } finally {
     fs.rmSync(tmp, { recursive: true, force: true });
   }
