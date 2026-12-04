@@ -1,4 +1,5 @@
 type=file,file=$FCITX_CONFIG_DIR/skk/user.dict,encoding=utf-8,mode=readwrite
+type=file,file=$FCITX_CONFIG_DIR/skk/xiupos.dict,encoding=utf-8,mode=readonly
 type=file,file=$FCITX_CONFIG_DIR/skk/dict/SKK-JISYO.latex.unicode-math.utf8,encoding=utf-8,mode=readonly
 type=file,file=/usr/share/skk/SKK-JISYO.L,mode=readonly
 type=file,file=/usr/share/skk/SKK-JISYO.jinmei,mode=readonly
