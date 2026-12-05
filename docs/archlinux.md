@@ -284,6 +284,9 @@ logout & login
 paru -S discord steam obsidian syncthing
 paru -Rc gnome-tour gnome-software epiphany yelp
 systemctl --user enable --now syncthing
+
+paru -S illust-shelf-git refdir-git heplio-git
+# setup syncthing dirs
 ```
 
 ## keybase
