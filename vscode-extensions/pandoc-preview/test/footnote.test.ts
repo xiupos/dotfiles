@@ -7,12 +7,12 @@ import footnote from "markdown-it-footnote";
 import { footnotePlugin } from "../src/footnote.ts";
 
 const src = fs.readFileSync(path.join(import.meta.dirname, "fixtures", "footnotes.md"), "utf8");
-// Our plugin first: the Markdown Footnotes extension may be loaded after it.
+// Our plugin first: the Markdown Footnotes extension may be loaded after it
 const md = new MarkdownIt();
 footnotePlugin(md);
 md.use(footnote);
 const html = md.render(src);
-/** Footnote ids in each block, and the text right after the block. */
+/** Footnote ids in each block, and the text right after the block */
 const blocks = [...html.matchAll(/<ol class="footnotes-list"([^>]*)>([\s\S]*?)<\/section>\n(.{0,20})/g)].map((m) => ({
   start: m[1],
   ids: [...m[2].matchAll(/<li id="fn(\d+)"/g)].map((l) => +l[1]),

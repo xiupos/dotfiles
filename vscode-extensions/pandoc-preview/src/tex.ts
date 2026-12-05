@@ -1,4 +1,4 @@
-// The preview preamble, its format dump, and pdflatex -> pdftocairo. No vscode dependency.
+// The preview preamble, its format dump, and pdflatex -> pdftocairo. No vscode dependency
 
 import { spawn } from "node:child_process";
 import * as crypto from "node:crypto";
@@ -16,12 +16,12 @@ export interface TexConfig {
   timeout: number;
 }
 
-/** `transient` failures are not written to disk and are retried after a configuration change. */
+/** `transient` failures are not written to disk and are retried after a configuration change */
 export type Failure = { ok: false; message: string; detail: string; transient?: "missing-command" | "timeout" | "error" };
 export type RenderResult = { ok: true; svg: string } | Failure;
-/** Base64 PNG at `PDF_DPI` and its width in pixels. */
+/** Base64 PNG at `PDF_DPI` and its width in pixels */
 export type PngResult = { ok: true; png: string; width: number } | Failure;
-/** What the cache keeps. */
+/** What the cache keeps */
 export type Result = RenderResult | PngResult;
 
 const fail = (message: string, detail = "", transient?: Failure["transient"]): Failure => ({ ok: false, message, detail, transient });
@@ -35,15 +35,15 @@ export interface PreambleConfig {
 }
 
 export interface Preamble {
-  /** Up to (not including) \begin{document}. */
+  /** Up to (not including) \begin{document} */
   text: string;
-  /** Of `text` and the contents of the \input files. */
+  /** Of `text` and the contents of the \input files */
   hash: string;
-  /** Directories of the \input files, for TEXINPUTS. */
+  /** Directories of the \input files, for TEXINPUTS */
   dirs: string[];
 }
 
-/** A path from the settings (`~`, `${workspaceFolder}`, relative to the workspace) of an existing file, or throws. */
+/** A path from the settings (`~`, `${workspaceFolder}`, relative to the workspace) of an existing file, or throws */
 export function resolvePath(file: string, workspace: string | undefined, what: string): string {
   let p = file.replace(/\$\{workspaceFolder\}/g, workspace ?? "").replace(/^~(?=\/|$)/, os.homedir());
   if (!path.isAbsolute(p) && workspace) p = path.join(workspace, p);
@@ -51,7 +51,7 @@ export function resolvePath(file: string, workspace: string | undefined, what: s
   return p;
 }
 
-/** Close to the head of Pandoc's LaTeX template for -d article-ja / book-ja. */
+/** Close to the head of Pandoc's LaTeX template for -d article-ja / book-ja */
 export function buildPreamble(cfg: PreambleConfig, workspace: string | undefined): Preamble {
   const lines = [
     "\\PassOptionsToPackage{dvipsnames,svgnames,x11names}{xcolor}",
@@ -85,7 +85,7 @@ interface Run {
 }
 
 function run(cmd: string, args: string[], cwd: string, timeout: number, dirs: string[] = []): Promise<Run> {
-  // TEXINPUTS: a trailing separator keeps the default search path. max_print_line: no wrapped log lines.
+  // TEXINPUTS: a trailing separator keeps the default search path. max_print_line: no wrapped log lines
   const env = { ...process.env, TEXINPUTS: [...dirs, process.env.TEXINPUTS ?? ""].join(path.delimiter) + path.delimiter, max_print_line: "10000" };
   return new Promise((resolve) => {
     const r: Run = { code: null, output: "", timedOut: false };
@@ -98,7 +98,7 @@ function run(cmd: string, args: string[], cwd: string, timeout: number, dirs: st
   });
 }
 
-/** The failure of a run that did not start or did not finish. */
+/** The failure of a run that did not start or did not finish */
 function runFailure(r: Run, cmd: string, setting: string, timeout: number): Failure | undefined {
   if (r.error?.code === "ENOENT") return fail(`command not found: ${cmd} (setting ${setting})`, "", "missing-command");
   if (r.error) return fail(r.error.message, "", "error");
@@ -107,7 +107,7 @@ function runFailure(r: Run, cmd: string, setting: string, timeout: number): Fail
 
 const BOILERPLATE = /^(See the .* documentation for explanation\.|Type {1,2}H <return> {1,2}for immediate help\.|\s*\.\.\.\s*|\s*)$/;
 
-/** The first `! ...` error of a TeX log, with its context up to the `l.<n>` line. */
+/** The first `! ...` error of a TeX log, with its context up to the `l.<n>` line */
 export function texError(log: string): { message: string; detail: string } | undefined {
   const lines = log.split(/\r?\n/);
   const i = lines.findIndex((l) => l.startsWith("!") && !/^!\s+==> Fatal error/.test(l));
@@ -119,7 +119,7 @@ export function texError(log: string): { message: string; detail: string } | und
 
 // ---- format dump
 
-/** Preambles dumped with mylatexformat, keyed by preamble + pdflatex version. */
+/** Preambles dumped with mylatexformat, keyed by preamble + pdflatex version */
 export class Formats {
   dir: string;
   log: Log;
@@ -131,7 +131,7 @@ export class Formats {
     this.log = log;
   }
 
-  /** The format path without `.fmt`, or undefined if it cannot be dumped. */
+  /** The format path without `.fmt`, or undefined if it cannot be dumped */
   async get(preamble: Preamble, cfg: TexConfig): Promise<string | undefined> {
     this.version ??= run(cfg.pdflatex, ["--version"], os.tmpdir(), 10000).then((r) => r.output.split("\n")[0]);
     const key = sha256(preamble.hash, await this.version).slice(0, 32);
@@ -144,7 +144,7 @@ export class Formats {
     if (fs.existsSync(target + ".fmt")) return target;
     const tmp = fs.mkdtempSync(path.join(os.tmpdir(), "tikz-fmt-"));
     try {
-      // mylatexformat stops at \begin{document}; without it the run ends in "Emergency stop".
+      // mylatexformat stops at \begin{document}; without it the run ends in "Emergency stop"
       fs.writeFileSync(path.join(tmp, "preamble.tex"), preamble.text + "\\begin{document}\\end{document}\n");
       const args = ["-ini", "-interaction=nonstopmode", "-halt-on-error", "-no-shell-escape", `-jobname=${key}`, "&pdflatex", "mylatexformat.ltx", "preamble.tex"];
       const r = await run(cfg.pdflatex, args, tmp, Math.max(cfg.timeout, 60000), preamble.dirs);
@@ -175,7 +175,7 @@ export async function compile(code: string, preamble: Preamble, formats: Formats
   const fmt = await formats.get(preamble, cfg);
   const tmp = fs.mkdtempSync(path.join(os.tmpdir(), "tikz-"));
   try {
-    // With a format the preamble is already loaded.
+    // With a format the preamble is already loaded
     fs.writeFileSync(path.join(tmp, "fig.tex"), (fmt ? "" : preamble.text) + `\\begin{document}\n${code.trimEnd()}\n\\end{document}\n`);
     const args = ["-interaction=nonstopmode", "-halt-on-error", "-no-shell-escape", ...(fmt ? [`-fmt=${fmt}`] : []), "fig.tex"];
     const t0 = Date.now();
@@ -200,10 +200,10 @@ export async function compile(code: string, preamble: Preamble, formats: Formats
 
 // ---- PDF images
 
-/** 2 × 96 dpi, shown at half size. */
+/** 2 × 96 dpi, shown at half size */
 export const PDF_DPI = 192;
 
-/** The first page of a PDF as PNG. */
+/** The first page of a PDF as PNG */
 export async function pdfToPng(file: string, cfg: TexConfig): Promise<PngResult> {
   const tmp = fs.mkdtempSync(path.join(os.tmpdir(), "pdfimg-"));
   try {

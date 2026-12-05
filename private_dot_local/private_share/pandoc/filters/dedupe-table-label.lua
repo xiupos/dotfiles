@@ -1,5 +1,5 @@
 -- pandoc-crossref already puts \label in the table caption, and pandoc's
--- LaTeX writer adds another one from the table identifier; drop the latter.
+-- LaTeX writer adds another one from the table identifier; drop the latter
 function Table(tbl)
   if tbl.identifier ~= '' then
     local found = false

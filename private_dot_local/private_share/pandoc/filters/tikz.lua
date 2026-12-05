@@ -1,4 +1,4 @@
--- tikz.lua -- ```tikz code blocks as figures.
+-- tikz.lua -- ```tikz code blocks as figures
 --
 --   ```{.tikz #fig:x caption="Markdown caption"}   -> numbered Figure
 --   ```tikz                                        -> unnumbered figure (legacy)
@@ -8,13 +8,13 @@
 -- is converted too). The code itself is raw LaTeX, which unicode-math.lua does
 -- not see, so its Unicode symbols are converted here with the same table
 -- (unicode-math.lua next to this file). Spec: vscode-extensions/pandoc-preview/README.md
--- in the dotfiles.
+-- in the dotfiles
 
 local function raw(text)
   return pandoc.RawBlock("latex", text)
 end
 
--- The Math function of unicode-math.lua, loaded in its own environment.
+-- Its own environment, so the filter functions of unicode-math.lua are not registered here
 local unicode_math = (function()
   local env = setmetatable({}, { __index = _G })
   local file = pandoc.path.join({ pandoc.path.directory(PANDOC_SCRIPT_FILE), "unicode-math.lua" })

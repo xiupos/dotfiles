@@ -1,15 +1,7 @@
 #!/usr/bin/env bash
-# Convert to EPUB (Apple Books).sh
-# Nautilus script: converts a scanned PDF to Fixed Layout EPUB
-# Requires: poppler (pdftoppm, pdfinfo), python3 (stdlib only)
-# Install: cp "Convert to EPUB (Apple Books).sh" ~/.local/share/nautilus/scripts/
-#          chmod +x ~/.local/share/nautilus/scripts/"Convert to EPUB (Apple Books).sh"
+# Nautilus script: a scanned PDF to a fixed-layout EPUB
 
 set -euo pipefail
-
-# ---------------------------------------------------------------------------
-# Helpers
-# ---------------------------------------------------------------------------
 
 notify() {
     local title="$1" msg="$2" urgency="${3:-normal}"
@@ -25,29 +17,16 @@ die() {
     exit 1
 }
 
-# ---------------------------------------------------------------------------
-# Validate input
-# ---------------------------------------------------------------------------
-
 [[ -z "${NAUTILUS_SCRIPT_SELECTED_FILE_PATHS:-}" ]] && die "No file selected."
 
-# Take only the first selected file
 INPUT_PDF=$(echo "$NAUTILUS_SCRIPT_SELECTED_FILE_PATHS" | head -n1 | tr -d '\n')
 
 [[ -f "$INPUT_PDF" ]] || die "File not found: $INPUT_PDF"
 [[ "${INPUT_PDF,,}" == *.pdf ]] || die "Selected file is not a PDF."
 
-# ---------------------------------------------------------------------------
-# Check dependencies
-# ---------------------------------------------------------------------------
-
 for cmd in pdftoppm pdfinfo python3; do
     command -v "$cmd" &>/dev/null || die "Missing dependency: $cmd (install poppler)"
 done
-
-# ---------------------------------------------------------------------------
-# Image format selection
-# ---------------------------------------------------------------------------
 
 IMG_FMT=""
 if command -v zenity &>/dev/null; then
@@ -70,16 +49,12 @@ elif command -v yad &>/dev/null; then
         --width=420 --height=220 2>/dev/null \
         | cut -d'|' -f2) || die "Cancelled."
 else
-    # No dialog available — fall back to JPEG
+    # no dialog: JPEG
     IMG_FMT="JPEG"
     notify "PDF→EPUB" "zenity/yad not found; defaulting to JPEG."
 fi
 
 [[ "$IMG_FMT" == "JPEG" || "$IMG_FMT" == "PNG" ]] || die "No format selected."
-
-# ---------------------------------------------------------------------------
-# Page direction selection
-# ---------------------------------------------------------------------------
 
 PAGE_DIR=""
 if command -v zenity &>/dev/null; then
@@ -108,10 +83,6 @@ fi
 
 [[ "$PAGE_DIR" == "RTL" || "$PAGE_DIR" == "LTR" ]] || die "No direction selected."
 
-# ---------------------------------------------------------------------------
-# Paths
-# ---------------------------------------------------------------------------
-
 BASENAME=$(basename "$INPUT_PDF" .pdf)
 OUTPUT_EPUB="${INPUT_PDF%/*}/${BASENAME}.epub"
 WORKDIR=$(mktemp -d)
@@ -121,29 +92,19 @@ mkdir -p "$IMGDIR"
 cleanup() { rm -rf "$WORKDIR"; }
 trap cleanup EXIT
 
-# ---------------------------------------------------------------------------
-# Metadata from pdfinfo
-# ---------------------------------------------------------------------------
-
 TITLE=$(pdfinfo "$INPUT_PDF" 2>/dev/null | awk -F': ' '/^Title:/ && $2!="" {sub(/^[ \t]+/,"",$2); print $2; exit}')
 [[ -z "$TITLE" ]] && TITLE="$BASENAME"
 
 PAGE_COUNT=$(pdfinfo "$INPUT_PDF" 2>/dev/null | awk '/^Pages:/ {print $2}')
 [[ -z "$PAGE_COUNT" ]] && die "Could not read page count from PDF."
 
-# Detect page dimensions (points → mm, first page)
 read -r W_PT H_PT < <(
     pdfinfo "$INPUT_PDF" 2>/dev/null \
     | awk '/^Page size:/ {printf "%.0f %.0f\n", $3, $5; exit}'
 )
-# Convert pt to px at 96dpi baseline (1pt = 1/72 inch, 1px at 96dpi = 1/96 inch)
-# We'll use actual raster dimensions from pdftoppm output instead; these are fallbacks.
+# If the first page cannot be measured
 FALLBACK_W=1080
 FALLBACK_H=1440
-
-# ---------------------------------------------------------------------------
-# Rasterise pages
-# ---------------------------------------------------------------------------
 
 notify "PDF→EPUB" "Rasterising $PAGE_COUNT pages…"
 
@@ -160,7 +121,6 @@ else
 fi
 [[ ${#IMAGES[@]} -eq 0 ]] && die "pdftoppm produced no images."
 
-# Detect actual image dimensions from first page
 read -r VIEWPORT_W VIEWPORT_H < <(
     python3 - "$IMG_FMT" "$IMGDIR/${IMAGES[0]##*/}" <<'PYEOF'
 import struct, sys
@@ -197,10 +157,6 @@ print(w, h)
 PYEOF
 ) 2>/dev/null || { VIEWPORT_W=$FALLBACK_W; VIEWPORT_H=$FALLBACK_H; }
 
-# ---------------------------------------------------------------------------
-# Build Fixed Layout EPUB (Python, stdlib only)
-# ---------------------------------------------------------------------------
-
 notify "PDF→EPUB" "Building Fixed Layout EPUB…"
 
 python3 - \
@@ -230,8 +186,6 @@ now_iso   = datetime.datetime.utcnow().strftime("%Y-%m-%dT%H:%M:%SZ")
 pages     = [os.path.basename(p) for p in image_paths]
 n         = len(pages)
 
-# ---- mimetype (must be first, uncompressed) --------------------------------
-# ---- container.xml ---------------------------------------------------------
 CONTAINER = '''\
 <?xml version="1.0" encoding="UTF-8"?>
 <container version="1.0" xmlns="urn:oasis:names:tc:opendocument:xmlns:container">
@@ -240,7 +194,6 @@ CONTAINER = '''\
   </rootfiles>
 </container>'''
 
-# ---- content.opf -----------------------------------------------------------
 def img_item(i, p):
     props = ' properties="cover-image"' if i == 0 else ''
     return f'    <item id="img{i:04d}" href="images/{p}" media-type="{media_type}"{props}/>'
@@ -277,7 +230,6 @@ OPF = f'''\
   </spine>
 </package>'''
 
-# ---- nav.xhtml -------------------------------------------------------------
 nav_items = "\n".join(
     f'      <li><a href="pages/page{i:04d}.xhtml">Page {i+1}</a></li>'
     for i in range(n)
@@ -297,7 +249,6 @@ NAV = f'''\
 </body>
 </html>'''
 
-# ---- toc.ncx ---------------------------------------------------------------
 ncx_points = "\n".join(
     f'''  <navPoint id="np{i:04d}" playOrder="{i+1}">
     <navLabel><text>Page {i+1}</text></navLabel>
@@ -320,7 +271,6 @@ NCX = f'''\
   </navMap>
 </ncx>'''
 
-# ---- per-page XHTML (Fixed Layout via SVG viewport) -----------------------
 def page_xhtml(i, img_name):
     return f'''\
 <?xml version="1.0" encoding="UTF-8"?>
@@ -341,7 +291,6 @@ def page_xhtml(i, img_name):
 </body>
 </html>'''
 
-# ---- Assemble EPUB zip -----------------------------------------------------
 with zipfile.ZipFile(out_epub, 'w', zipfile.ZIP_DEFLATED) as z:
     # mimetype must be first and stored (not deflated)
     z.writestr(zipfile.ZipInfo("mimetype"), "application/epub+zip",
@@ -356,10 +305,6 @@ with zipfile.ZipFile(out_epub, 'w', zipfile.ZIP_DEFLATED) as z:
 
 print(f"Written: {out_epub}")
 PYEOF
-
-# ---------------------------------------------------------------------------
-# Done
-# ---------------------------------------------------------------------------
 
 notify "PDF→EPUB done" "\"${BASENAME}.epub\" saved next to the PDF."
 PYEOF

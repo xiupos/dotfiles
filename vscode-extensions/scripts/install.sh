@@ -4,13 +4,13 @@
 #   install.sh --force  rebuild everything
 #   install.sh --hash   print the hash of all sources (used by the chezmoi run_onchange script)
 # The build runs in a copy (~/.cache/vscode-extensions/build) with `npm ci --omit=dev`, so the
-# dev dependencies are not installed there and the working tree is left alone.
+# dev dependencies are not installed there and the working tree is left alone
 set -euo pipefail
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 CACHE="${XDG_CACHE_HOME:-$HOME/.cache}/vscode-extensions"
 BUILD="$CACHE/build"
 
-# NUL-separated source files under the given paths (relative to ROOT), without dependencies and build output.
+# NUL-separated source files under the given paths (relative to ROOT), without dependencies and build output
 sources() { (cd "$ROOT" && find "$@" \( -name node_modules -o -name dist \) -prune -o -type f -print0); }
 hash() { sources "$@" | LC_ALL=C sort -z | (cd "$ROOT" && xargs -0 sha256sum) | sha256sum | cut -d' ' -f1; }
 
@@ -32,7 +32,7 @@ for name in $(node -p 'require(process.argv[1]).workspaces.join(" ")' "$ROOT/pac
     continue
   fi
   if [[ $prepared -eq 0 ]]; then
-    # Replace the sources in the build copy; keep its node_modules.
+    # Replace the sources in the build copy; keep its node_modules
     mkdir -p "$BUILD"
     find "$BUILD" -mindepth 1 -maxdepth 1 ! -name node_modules -exec rm -rf {} +
     sources . | (cd "$ROOT" && tar --null -T - -cf -) | tar -xf - -C "$BUILD"

@@ -1,19 +1,19 @@
 // Unicode math symbols in tikz code -> LaTeX commands, with the table of the Pandoc filter
-// unicode-math.lua (read from the file itself) and the same spacing rule. No vscode dependency.
+// unicode-math.lua (read from the file itself) and the same spacing rule. No vscode dependency
 
 import * as fs from "node:fs";
 
 export interface UnicodeMath {
   convert: (code: string) => string;
-  /** Number of symbols read from the filter. */
+  /** Number of symbols read from the filter */
   size: number;
 }
 
-// One entry of the `symbols` table: `  ["α"] = "\\alpha",` (commented-out entries start with `--`).
+// One entry of the `symbols` table: `  ["α"] = "\\alpha",` (commented-out entries start with `--`)
 const ENTRY = /^\s*\["((?:\\.|[^"\\])*)"\]\s*=\s*"((?:\\.|[^"\\])*)"\s*,?\s*$/gm;
 const unescape = (s: string) => s.replace(/\\(.)/g, "$1");
 
-// is_alpha_num of unicode-math.lua.
+// is_alpha_num of unicode-math.lua
 function isAlphaNum(cp: number | undefined): boolean {
   if (cp === undefined) return false;
   return (
@@ -29,7 +29,7 @@ function isAlphaNum(cp: number | undefined): boolean {
   );
 }
 
-/** The conversion of unicode-math.lua at `file`. Throws if the file has no symbols. */
+/** The conversion of unicode-math.lua at `file`. Throws if the file has no symbols */
 export function loadUnicodeMath(file: string): UnicodeMath {
   const symbols = new Map<string, string>();
   for (const m of fs.readFileSync(file, "utf8").matchAll(ENTRY)) symbols.set(unescape(m[1]), unescape(m[2]));

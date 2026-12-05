@@ -1,4 +1,4 @@
-// Render results (memory + disk) and the debounced, bounded compile queue. No vscode dependency.
+// Render results (memory + disk) and the debounced, bounded compile queue. No vscode dependency
 
 import * as fs from "node:fs";
 import * as path from "node:path";
@@ -30,7 +30,7 @@ export class ResultCache {
     fs.writeFileSync(path.join(this.dir, key + ".json"), JSON.stringify(r));
   }
 
-  /** Forget failures worth retrying (missing commands, timeouts). */
+  /** Forget failures worth retrying (missing commands, timeouts) */
   dropTransient(): void {
     for (const [k, r] of this.mem) if (!r.ok && r.transient) this.mem.delete(k);
   }
@@ -43,7 +43,7 @@ export class ResultCache {
 
 /**
  * Compiles `key` for a figure `slot` after `delay` ms; a newer request for the
- * same slot replaces one that has not started. At most `concurrency()` run at once.
+ * same slot replaces one that has not started. At most `concurrency()` run at once
  */
 export class Scheduler {
   private pending = new Map<string, { key: string; timer: NodeJS.Timeout }>();

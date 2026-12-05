@@ -1,19 +1,19 @@
-// markdown-it: hand ```tikz fences to `render`, and read Pandoc attributes. No vscode dependency.
+// markdown-it: hand ```tikz fences to `render`, and read Pandoc attributes. No vscode dependency
 
 export interface TikzBlock {
   code: string;
-  /** Inline Markdown from the `caption` attribute. */
+  /** Inline Markdown from the `caption` attribute */
   caption?: string;
-  /** 0-based line of the opening fence. */
+  /** 0-based line of the opening fence */
   line: number;
 }
 
-// One item of `{#id .class key=value key="quoted value"}`. The id is accepted but not kept.
+// One item of `{#id .class key=value key="quoted value"}`. The id is accepted but not kept
 const ITEM = /\s*(?:#[^\s{}]+|\.([^\s{}]+)|([\w:.-]+)=(?:"((?:\\.|[^"\\])*)"|'((?:\\.|[^'\\])*)'|([^\s"']+)))/y;
-// In quoted values a backslash escapes ASCII punctuation only (as in Pandoc), so "$\alpha$" keeps it.
+// In quoted values a backslash escapes ASCII punctuation only (as in Pandoc), so "$\alpha$" keeps it
 const unescape = (s: string) => s.replace(/\\([!-/:-@[-`{-~])/g, "$1");
 
-/** The classes and key=value pairs of Pandoc attributes (the inside of `{...}`), or undefined if not valid. */
+/** The classes and key=value pairs of Pandoc attributes (the inside of `{...}`), or undefined if not valid */
 export function parseAttrs(src: string): { classes: string[]; attrs: Record<string, string> } | undefined {
   const classes: string[] = [];
   const attrs: Record<string, string> = {};
@@ -27,7 +27,7 @@ export function parseAttrs(src: string): { classes: string[]; attrs: Record<stri
   return { classes, attrs };
 }
 
-/** For a tikz fence info string (`tikz`, `tikz {...}`, `{.tikz ...}`: the first class is tikz), its caption. */
+/** For a tikz fence info string (`tikz`, `tikz {...}`, `{.tikz ...}`: the first class is tikz), its caption */
 export function tikzFence(info: string): { caption?: string } | undefined {
   const m = /^\s*([^\s{]*)\s*(?:\{(.*)\})?\s*$/.exec(info);
   const a = m && (m[2] !== undefined ? parseAttrs(m[2]) : { classes: [], attrs: {} });

@@ -6,7 +6,7 @@
 
 | 拡張 | 内容 |
 |---|---|
-| `pandoc-preview/` | プレビューを Pandoc の出力に近づける：` ```tikz ` を pdflatex で描いた図に、段落に1つだけの画像をキャプション付きの図に、脚注を節の終わりにする |
+| `pandoc-preview/` | Markdown プレビューを Pandoc の PDF に近づける |
 
 ## 守ること
 

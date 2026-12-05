@@ -9,12 +9,12 @@ import { buildPreamble, compile, Formats } from "../src/tex.ts";
 import { loadUnicodeMath } from "../src/unicode.ts";
 
 const fixtures = path.join(import.meta.dirname, "fixtures");
-// The preamble files from the chezmoi source, not the copy applied to ~.
+// The preamble files from the chezmoi source, not the copy applied to ~
 const pandoc = path.resolve(import.meta.dirname, "../../../private_dot_local/private_share/pandoc");
 const includes = path.join(pandoc, "includes");
 const unicodeMath = loadUnicodeMath(path.join(pandoc, "filters/unicode-math.lua"));
 
-/** The tikz blocks of a fixture, as the preview sees them. */
+/** The tikz blocks of a fixture, as the preview sees them */
 function blocks(file: string): TikzBlock[] {
   const found: TikzBlock[] = [];
   const md = new MarkdownIt();

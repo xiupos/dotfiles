@@ -1,4 +1,4 @@
-/* TikZ figures (.tikz-figure) and image figures (.pandoc-figure) in the built-in Markdown preview. */
+/* TikZ figures (.tikz-figure) and image figures (.pandoc-figure) in the built-in Markdown preview */
 
 .tikz-figure,
 .pandoc-figure {
@@ -29,7 +29,7 @@
   vertical-align: middle;
 }
 
-/* Theme adaptation: pdftocairo writes black and white as rgb(...) attributes. */
+/* Theme adaptation: pdftocairo writes black and white as rgb(...) attributes */
 .tikz-adapt svg {
   fill: currentColor;
 }
@@ -46,7 +46,7 @@
   stroke: var(--vscode-editor-background, #fff);
 }
 
-/* Previous result kept while re-rendering. */
+/* Previous result kept while re-rendering */
 .tikz-stale {
   opacity: 0.4;
 }

@@ -10,7 +10,7 @@ import { buildPreamble, compile, pdfToPng, resolvePath, Formats, PDF_DPI, sha256
 
 const esc = (s: string) => s.replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
 
-/** Unique ids (pdftocairo always uses glyph-0-0, clip-0, ...) and the display size. */
+/** Unique ids (pdftocairo always uses glyph-0-0, clip-0, ...) and the display size */
 function prepareSvg(svg: string, prefix: string, scale: number): string {
   return svg
     .replace(/^<\?xml[^>]*>\s*/, "")
@@ -30,10 +30,10 @@ export function activate(context: vscode.ExtensionContext) {
   const version: string = context.extension.packageJSON.version;
   const cache = new ResultCache(path.join(storage, "svg"));
   const formats = new Formats(path.join(storage, "fmt"), log);
-  /** Last successful SVG per figure (document + fence line), shown faded while re-rendering. */
+  /** Last successful SVG per figure (document + fence line), shown faded while re-rendering */
   const lastGood = new Map<string, string>();
   let notified = false;
-  /** unicode-math.lua, read again when its path or mtime changes. */
+  /** unicode-math.lua, read again when its path or mtime changes */
   let unicodeMath: { key: string; um: UnicodeMath } | undefined;
   function getUnicodeMath(file: string, workspace: string | undefined): UnicodeMath | undefined {
     if (!file.trim()) return undefined;
@@ -103,7 +103,7 @@ export function activate(context: vscode.ExtensionContext) {
     return figure("pending", stale || `<div class="tikz-placeholder">Rendering TikZ…</div>`);
   }
 
-  /** A local PDF image as PNG, or undefined for the usual image rule. */
+  /** A local PDF image as PNG, or undefined for the usual image rule */
   function renderPdf(src: string, alt: string, env: any): string | undefined {
     const doc: vscode.Uri | undefined = env.currentDocument instanceof vscode.Uri ? env.currentDocument : undefined;
     if (!vscode.workspace.isTrusted || doc?.scheme !== "file") return undefined;

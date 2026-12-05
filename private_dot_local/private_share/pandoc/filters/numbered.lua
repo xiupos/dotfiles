@@ -12,7 +12,6 @@ local function should_passthrough(text)
   -- pandoc-crossref が処理済み
   if text:match("\\label{") then return true end
 
-  -- 最外 \begin{...} の環境名を取得
   local env = text:match("^%s*\\begin{([^}]+)}")
   if env == nil then return false end
 

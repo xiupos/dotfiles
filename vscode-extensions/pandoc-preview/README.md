@@ -31,9 +31,7 @@ VS Code 標準の Markdown プレビューを、Pandoc（`-d article-ja` / `-d b
 - エディタでは、これらのフェンスの中身を LaTeX として色付けする（`syntaxes/tikz-fence.tmLanguage.json` の文法注入）。
 
 **Pandoc では**（`~/.local/share/pandoc/filters/tikz.lua`）、番号付きの図は `Figure` 要素になり、pandoc-crossref が番号を振って `[@fig:…]` を `\cref` にする。
-番号なしの図は `\begin{figure}\centering … \end{figure}`。フィルタは `common-base.yaml` で `include-files.lua` の直後、
-`unicode-math.lua`（キャプションの `$α$` を変換させるため）と `pandoc-crossref` より前に置く。
-中身は生の LaTeX になって `unicode-math.lua` には届かないので、`tikz.lua` が隣の `unicode-math.lua` を読み込んで変換する。
+番号なしの図は `\begin{figure}\centering … \end{figure}`。
 
 **プレビューでは**、図ごとに pdflatex → pdftocairo で SVG を作って埋め込む。
 
@@ -74,9 +72,7 @@ VS Code 標準の Markdown プレビューを、Pandoc（`-d article-ja` / `-d b
 - pandoc-crossref のサブ図（`<div id="fig:…">` の中で画像を並べた段落）は、画像をそれぞれ普通の図にして縦に並べる
   （横には並べない）。div の最後の段落（全体のキャプション）は普通の段落のまま。`<div>` の後と `</div>` の前には空行が要る
   （ないと CommonMark では中身が生の HTML になる）。
-- `src` がローカルの `.pdf` の画像（`![…](outputs/fig.pdf)`）は、`pdftocairo` で 1 ページ目を PNG（192 dpi、表示は半分の大きさ）にして
-  data URI で埋め込む（webview の `<img>` は PDF を表示できず、拡張のキャッシュは webview から読めないため）。
-  点の多い図でも重くならないよう SVG ではなく PNG にする。結果はファイルのパス・更新時刻・大きさをキーにキャッシュし、
+- `src` がローカルの `.pdf` の画像（`![…](outputs/fig.pdf)`）は、`pdftocairo` で 1 ページ目を PNG にして表示する。
   PDF を書き換えると描き直す。信頼されていないワークスペースでは変換しない。
 
 ## 脚注
