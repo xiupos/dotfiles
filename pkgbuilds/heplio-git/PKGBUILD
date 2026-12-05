@@ -1,0 +1,37 @@
+pkgname=heplio-git
+pkgver=r48.gdf4adeb
+pkgrel=1
+pkgdesc='Search INSPIRE-HEP for papers (command and GNOME app)'
+arch=(x86_64)
+url='https://github.com/xiupos/heplio'
+license=(MIT)
+depends=(gcc-libs glib2 glibc gtk4 libadwaita)
+makedepends=(cargo git meson)
+provides=(heplio)
+conflicts=(heplio)
+source=("git+$url.git")
+sha256sums=(SKIP)
+# ring's C objects come out as GCC LTO bitcode, which rust-lld cannot link
+options=(!lto)
+
+pkgver() {
+  cd heplio
+  printf 'r%s.g%s' "$(git rev-list --count HEAD)" "$(git rev-parse --short=7 HEAD)"
+}
+
+prepare() {
+  cd heplio
+  cargo fetch --locked --target "$(rustc --print host-tuple)"
+}
+
+build() {
+  # Keeps the build directory out of the binaries' panic messages
+  export RUSTFLAGS+=" --remap-path-prefix=$srcdir=/build"
+  arch-meson heplio/gtk build
+  meson compile -C build
+}
+
+package() {
+  meson install -C build --destdir "$pkgdir"
+  install -Dm644 heplio/LICENSE -t "$pkgdir/usr/share/licenses/$pkgname"
+}

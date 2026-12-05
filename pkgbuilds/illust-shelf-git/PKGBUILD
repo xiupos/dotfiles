@@ -1,0 +1,35 @@
+pkgname=illust-shelf-git
+pkgver=r82.g3ade94e
+pkgrel=1
+pkgdesc='Browse and organize illustrations with tags (GNOME app)'
+arch=(x86_64)
+url='https://github.com/xiupos/illust-shelf'
+license=(MIT)
+depends=(gcc-libs glib2 glibc gtk4 libadwaita pango)
+makedepends=(cargo git meson)
+provides=(illust-shelf)
+conflicts=(illust-shelf)
+source=("git+$url.git")
+sha256sums=(SKIP)
+
+pkgver() {
+  cd illust-shelf
+  printf 'r%s.g%s' "$(git rev-list --count HEAD)" "$(git rev-parse --short=7 HEAD)"
+}
+
+prepare() {
+  cd illust-shelf/gtk
+  cargo fetch --locked --target "$(rustc --print host-tuple)"
+}
+
+build() {
+  # Keeps the build directory out of the binaries' panic messages
+  export RUSTFLAGS+=" --remap-path-prefix=$srcdir=/build"
+  arch-meson illust-shelf/gtk build
+  meson compile -C build
+}
+
+package() {
+  meson install -C build --destdir "$pkgdir"
+  install -Dm644 illust-shelf/LICENSE -t "$pkgdir/usr/share/licenses/$pkgname"
+}

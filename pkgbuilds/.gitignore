@@ -1,0 +1,5 @@
+# makepkg's sources, build dirs, and packages
+/*/*
+!/*/PKGBUILD
+!/*/*.install
+!/*/*.patch

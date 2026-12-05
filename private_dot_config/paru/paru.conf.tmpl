@@ -1,0 +1,12 @@
+# paru 2.2.1 skips /etc/paru.conf when this file exists, so its defaults are repeated here;
+# BottomUp and CombinedUpgrade keep yay's habits
+[options]
+PgpFetch
+Devel
+Provides
+DevelSuffixes = -git -cvs -svn -bzr -darcs -always -hg -fossil
+BottomUp
+CombinedUpgrade
+
+[xiupos]
+Path = {{ .chezmoi.sourceDir }}/pkgbuilds

@@ -28,11 +28,15 @@ uncomment `[multilib]` in `/etc/pacman.conf`
 sudo pacman -Syu
 ```
 
-## yay
+## paru
 
 ```bash
-git clone https://aur.archlinux.org/yay.git && cd yay && makepkg -si && cd .. && rm -rf yay
+git clone https://aur.archlinux.org/paru-bin.git && cd paru-bin && makepkg -si && cd .. && rm -rf paru-bin
+paru --gendb
 ```
+
+- own PKGBUILDs: `pkgbuilds/<name>` in the chezmoi source
+- `~/.config/paru/paru.conf` (chezmoi) makes them a PKGBUILD repo: `paru -S <name>`, upgraded by `paru -Syu`
 
 ## zram
 
@@ -50,7 +54,7 @@ printf '[zram0]\nzram-size = ram * 2\n' | sudo tee /etc/systemd/zram-generator.c
 [fwupd - ArchWiki](https://wiki.archlinux.org/title/Fwupd)
 
 ```bash
-yay -S gnome-firmware
+paru -S gnome-firmware
 sudo systemctl enable --now fwupd-refresh.timer
 ```
 
@@ -59,7 +63,7 @@ sudo systemctl enable --now fwupd-refresh.timer
 ## power profiles
 
 ```bash
-yay -S tuned-ppd
+paru -S tuned-ppd
 sudo systemctl enable --now tuned tuned-ppd
 ```
 
@@ -67,13 +71,13 @@ sudo systemctl enable --now tuned tuned-ppd
 
 ```bash
 # nfs
-yay -S nfs-utils
+paru -S nfs-utils
 ```
 
 ## tailscale
 
 ```bash
-yay -S tailscale
+paru -S tailscale
 sudo systemctl enable --now tailscaled
 sudo tailscale login
 
@@ -89,13 +93,13 @@ sudo systemctl restart tailscaled
 
 ```bash
 # generic drivers
-yay -S foomatic-db foomatic-db-engine foomatic-db-ppds
+paru -S foomatic-db foomatic-db-engine foomatic-db-ppds
 
 # print to pdf
-yay -S cups-pdf
+paru -S cups-pdf
 
 # network printers
-yay -S cups-browsed
+paru -S cups-browsed
 
 sudo systemctl enable --now cups avahi-daemon cups-browsed
 sudo usermod -aG printadmin $USER
@@ -110,13 +114,13 @@ sudo systemctl restart systemd-resolved avahi-daemon
 
 ```bash
 # driverless (eSCL/WSD) network scanner
-yay -S sane-airscan simple-scan
+paru -S sane-airscan simple-scan
 ```
 
 ## docker
 
 ```bash
-yay -S docker docker-compose docker-buildx
+paru -S docker docker-compose docker-buildx
 sudo systemctl enable --now docker
 sudo usermod -aG docker $USER
 ```
@@ -124,7 +128,7 @@ sudo usermod -aG docker $USER
 ## nix
 
 ```bash
-yay -S nix
+paru -S nix
 echo 'experimental-features = nix-command flakes' | sudo tee -a /etc/nix/nix.conf
 sudo systemctl enable --now nix-daemon
 ```
@@ -132,7 +136,7 @@ sudo systemctl enable --now nix-daemon
 ## yubikey
 
 ```bash
-yay -S yubikey-manager yubico-authenticator pcsc-tools
+paru -S yubikey-manager yubico-authenticator pcsc-tools
 sudo systemctl enable --now pcscd.socket
 ```
 
@@ -141,16 +145,16 @@ reboot
 ## fonts
 
 ```bash
-yay -S noto-fonts-extra noto-fonts-cjk noto-fonts-emoji
-yay -S tex-gyre-fonts tex-gyre-math-fonts
+paru -S noto-fonts-extra noto-fonts-cjk noto-fonts-emoji
+paru -S tex-gyre-fonts tex-gyre-math-fonts
 ```
 
 - [Juisee](https://github.com/yuru7/juisee): chezmoi external
 
-## gnome extensions
+## gnome extensions (1)
 
 ```bash
-yay -S \
+paru -S \
   gnome-browser-connector \
   gnome-shell-extensions \
   gnome-shell-extension-appindicator \
@@ -163,14 +167,12 @@ yay -S \
   gnome-shell-extension-battery-health-charging-git
 ```
 
-- https://extensions.gnome.org/extension/6307/quake-terminal/
-- https://extensions.gnome.org/extension/6385/steal-my-focus-window/
 - battery health charging: run the extension's installer (polkit rule)
 
 ## gdm
 
 ```bash
-yay -S gdm-settings
+paru -S gdm-settings
 
 # same display scale as the session; rerun after changing displays
 sudo cp ~/.config/monitors.xml /var/lib/gdm/seat0/config/
@@ -182,7 +184,7 @@ sudo chown --reference=/var/lib/gdm/seat0/config /var/lib/gdm/seat0/config/monit
 ## im
 
 ```bash
-yay -S fcitx5-im fcitx5-skk
+paru -S fcitx5-im fcitx5-skk
 
 mkdir -p ~/.config/environment.d
 printf '%s\n' GTK_IM_MODULE=fcitx QT_IM_MODULE=fcitx 'QT_IM_MODULES="wayland;fcitx;ibus"' XMODIFIERS=@im=fcitx \
@@ -194,8 +196,8 @@ printf '%s\n' GTK_IM_MODULE=fcitx QT_IM_MODULE=fcitx 'QT_IM_MODULES="wayland;fci
 ## browser and editor
 
 ```bash
-yay -S adw-gtk-theme
-yay -S google-chrome brave-bin visual-studio-code-bin
+paru -S adw-gtk-theme
+paru -S google-chrome brave-bin visual-studio-code-bin
 ```
 
 login [github](https://github.com/)
@@ -205,11 +207,11 @@ login [github](https://github.com/)
 ## terminals
 
 ```bash
-yay -S zsh tmux foot
-yay -S rsync meson
+paru -S zsh tmux foot
+paru -S rsync meson
 
 # yazi/fzf previews of videos, PDFs
-yay -S ffmpeg imagemagick poppler
+paru -S ffmpeg imagemagick poppler
 
 chsh -s $(which zsh)
 ```
@@ -221,7 +223,7 @@ chsh -s $(which zsh)
 ## dotfiles
 
 ```bash
-yay -S chezmoi mise
+paru -S chezmoi mise xclip
 chezmoi init --apply xiupos
 ```
 
@@ -230,6 +232,16 @@ chezmoi init --apply xiupos
 - switch to ssh after [GitHub](#github): `chezmoi git -- remote set-url origin git@github.com:xiupos/dotfiles.git`
 
 reopen chrome
+
+## gnome extentions (2)
+
+```bash
+paru -S gnome-shell-extension-quake-terminal-git
+```
+
+- at `~/.local/share/gnome-shell/extentions`
+  - `attention-focus@local`
+  - `overview-ime-focus@local`
 
 ## disk cleanup
 
@@ -248,9 +260,8 @@ sudo btrfs balance start -dusage=50 -musage=50 /
 ## GitHub
 
 ```bash
-yay -S xclip
 ssh-keygen -t ed25519 -C "me@xiupos.net"
-cat ~/.ssh/id_ed25519.pub | xclip -selection clipboard
+cat ~/.ssh/id_ed25519.pub | pbcopy
 ```
 
 register the public key to [github](https://github.com/settings/ssh/new)
@@ -266,21 +277,21 @@ logout & login
 ## apps
 
 ```bash
-yay -S discord steam obsidian syncthing
-yay -Rc gnome-tour gnome-software epiphany yelp
+paru -S discord steam obsidian syncthing
+paru -Rc gnome-tour gnome-software epiphany yelp
 systemctl --user enable --now syncthing
 ```
 
 ## keybase
 
 ```bash
-yay -S keybase-bin
+paru -S keybase-bin
 ```
 
 ## uxplay
 
 ```bash
-yay -S uxplay
+paru -S uxplay
 
 # start uxplay
 # systemctl --user start uxplay

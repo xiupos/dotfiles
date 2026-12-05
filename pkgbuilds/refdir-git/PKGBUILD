@@ -1,0 +1,37 @@
+pkgname=refdir-git
+pkgver=r75.g079d8a6
+pkgrel=1
+pkgdesc='Keep a library of references as a folder of files (command and GNOME app)'
+arch=(x86_64)
+url='https://github.com/xiupos/refdir'
+license=(MIT)
+depends=(gcc-libs glib2 glibc gtk4 libadwaita)
+makedepends=(cargo git meson)
+provides=(refdir)
+conflicts=(refdir)
+source=("git+$url.git")
+sha256sums=(SKIP)
+# ring's C objects come out as GCC LTO bitcode, which rust-lld cannot link
+options=(!lto)
+
+pkgver() {
+  cd refdir
+  printf 'r%s.g%s' "$(git rev-list --count HEAD)" "$(git rev-parse --short=7 HEAD)"
+}
+
+prepare() {
+  cd refdir
+  cargo fetch --locked --target "$(rustc --print host-tuple)"
+}
+
+build() {
+  # Keeps the build directory out of the binaries' panic messages
+  export RUSTFLAGS+=" --remap-path-prefix=$srcdir=/build"
+  arch-meson refdir/gtk build
+  meson compile -C build
+}
+
+package() {
+  meson install -C build --destdir "$pkgdir"
+  install -Dm644 refdir/LICENSE -t "$pkgdir/usr/share/licenses/$pkgname"
+}

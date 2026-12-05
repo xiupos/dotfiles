@@ -1,0 +1,34 @@
+pkgname=gnome-shell-extension-quake-terminal-git
+_uuid=quake-terminal@diegodario88.github.io
+pkgver=1.4.1.r0.g95af957
+pkgrel=1
+pkgdesc='GNOME Shell extension to drop down a terminal in Quake mode with a shortcut'
+arch=(any)
+url='https://github.com/diegodario88/quake-terminal'
+license=(LGPL-3.0-or-later)
+depends=('gnome-shell>=1:45')
+makedepends=(git gettext)
+provides=(gnome-shell-extension-quake-terminal)
+conflicts=(gnome-shell-extension-quake-terminal)
+source=("git+$url.git")
+sha256sums=(SKIP)
+
+pkgver() {
+  cd quake-terminal
+  git describe --long --tags --abbrev=7 | sed 's/^v//;s/\([^-]*-g\)/r\1/;s/-/./g'
+}
+
+build() {
+  cd quake-terminal
+  # Same as upstream's `make pack`; the zip has the layout extensions.gnome.org ships
+  gnome-extensions pack --force --podir=po --extra-source=quake-mode.js --out-dir="$srcdir" src
+}
+
+package() {
+  local dir="$pkgdir/usr/share/gnome-shell/extensions/$_uuid"
+  install -d "$dir"
+  bsdtar -xf "$srcdir/$_uuid.shell-extension.zip" -C "$dir"
+  # The pack leaves compiling to `gnome-extensions install`, which a system install skips
+  glib-compile-schemas "$dir/schemas"
+  chmod -R u=rwX,go=rX "$dir"
+}

@@ -9,3 +9,6 @@ docs/**
 
 vscode-extensions
 vscode-extensions/**
+
+pkgbuilds
+pkgbuilds/**

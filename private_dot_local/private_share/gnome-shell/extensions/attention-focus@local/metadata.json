@@ -1,0 +1,6 @@
+{
+  "uuid": "attention-focus@local",
+  "name": "Attention Focus",
+  "description": "Focus windows that demand attention or are marked urgent, instead of showing a \"window is ready\" notification.",
+  "shell-version": ["51"]
+}
