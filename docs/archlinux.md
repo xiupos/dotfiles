@@ -237,13 +237,10 @@ reopen chrome
 
 ## gnome extentions (2)
 
-```bash
-paru -S gnome-shell-extension-quake-terminal-git
-```
-
 - at `~/.local/share/gnome-shell/extentions`
-  - `attention-focus@local`
-  - `overview-ime-focus@local`
+  - `attention-focus@local`: focus instead of "is ready"
+  - `overview-ime-focus@local`: IME types into Overview search
+  - `quake-terminal@local`: F12 drops down `footclient`
 
 ## disk cleanup
 

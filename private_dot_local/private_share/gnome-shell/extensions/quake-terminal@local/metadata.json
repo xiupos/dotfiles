@@ -1,0 +1,6 @@
+{
+  "uuid": "quake-terminal@local",
+  "name": "Quake Terminal",
+  "description": "Drop down footclient from the top of the current monitor with F12.",
+  "shell-version": ["51"]
+}
