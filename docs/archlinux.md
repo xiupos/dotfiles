@@ -22,9 +22,8 @@ echo '%wheel ALL=(ALL:ALL) NOPASSWD: ALL' | sudo tee -a /etc/sudoers
 
 ## multilib
 
-uncomment `[multilib]` in `/etc/pacman.conf`
-
 ```bash
+sudo sed -i '/^#\[multilib\]/,/^#Include/s/^#//' /etc/pacman.conf
 sudo pacman -Syu
 ```
 
@@ -35,10 +34,11 @@ git clone https://aur.archlinux.org/paru-bin.git && cd paru-bin && makepkg -si &
 paru --gendb
 ```
 
-- own PKGBUILDs: `pkgbuilds/<name>` in the chezmoi source
-- `~/.config/paru/paru.conf` (chezmoi) makes them a PKGBUILD repo: `paru -S <name>`, upgraded by `paru -Syu`
+- own PKGBUILDs in `pkgbuilds/`: `paru -S <name>` (set in `paru.conf`)
 
 ## zram
+
+[Zram - ArchWiki](https://wiki.archlinux.jp/index.php/Zram)
 
 ```bash
 printf '[zram0]\nzram-size = ram * 2\n' | sudo tee /etc/systemd/zram-generator.conf
@@ -47,7 +47,11 @@ printf '[zram0]\nzram-size = ram * 2\n' | sudo tee /etc/systemd/zram-generator.c
 ## thinkpad
 
 - fan: leave it to EC firmware (`level auto`); no thinkfan, since the EC `CPU` sensor can freeze after resume and keep the fan off
-- lid close: `HandleLidSwitch=ignore` in `/etc/systemd/logind.conf`
+- lid close: ignore
+
+```bash
+sudo sed -i 's/^#\?HandleLidSwitch=.*/HandleLidSwitch=ignore/' /etc/systemd/logind.conf
+```
 
 ## firmware
 
@@ -299,4 +303,8 @@ paru -S uxplay
 
 ## texlive
 
-- [texlive](texlive.md)
+see [texlive](texlive.md)
+
+## vrchat
+
+install via [steam](#apps); see [vrc.md](vrc.md)
