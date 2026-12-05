@@ -171,7 +171,13 @@ yay -S \
 
 ```bash
 yay -S gdm-settings
+
+# same display scale as the session; rerun after changing displays
+sudo cp ~/.config/monitors.xml /var/lib/gdm/seat0/config/
+sudo chown --reference=/var/lib/gdm/seat0/config /var/lib/gdm/seat0/config/monitors.xml
 ```
+
+- the greeter runs as the dynamic user `gdm-greeter`, whose config dir is `/var/lib/gdm/seat0/config`, not `/var/lib/gdm/.config`
 
 ## im
 
