@@ -47,7 +47,7 @@ pandoc = "3.13"
 
 [env]
 BROWSER = "google-chrome-stable"
-EDITOR = "vim"
+EDITOR = "nvim"
 
 # bash
 HISTCONTROL = "ignoredups:erasedups"

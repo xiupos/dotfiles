@@ -1,3 +1,4 @@
 {
-  "format.enable": false
+  "runtime.version": "LuaJIT",
+  "diagnostics.globals": ["vim"]
 }
