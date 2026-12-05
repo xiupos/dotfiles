@@ -306,3 +306,12 @@ see [texlive](texlive.md)
 ## vrchat
 
 install via [steam](#apps); see [vrc.md](vrc.md)
+
+## Xtool
+
+- download latest `Xcode_xx.x.xip` from [developer.apple.com](https://developer.apple.com/download/all/?q=Xcode) (signin required)
+
+```bash
+paru -S xtool
+xtool sdk install ~/Downloads/Xcode_xx.x.xip
+```
