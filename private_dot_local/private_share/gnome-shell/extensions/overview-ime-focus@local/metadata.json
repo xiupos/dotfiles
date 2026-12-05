@@ -1,0 +1,6 @@
+{
+  "uuid": "overview-ime-focus@local",
+  "name": "Overview IME Focus",
+  "description": "Focus the Overview search entry when an input method commits text, so Backspace and Tab work there.",
+  "shell-version": ["51"]
+}
