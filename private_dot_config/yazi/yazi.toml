@@ -10,3 +10,8 @@ group = "git"
 url = "*/"
 run = "git"
 group = "git"
+
+# yazi drops the `x-` of MIME types
+[[plugin.prepend_previewers]]
+mime = "application/{octet-stream,executable,pie-executable,sharedlib,object,coredump}"
+run = "hexyl"

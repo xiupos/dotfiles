@@ -46,10 +46,8 @@ printf '[zram0]\nzram-size = ram * 2\n' | sudo tee /etc/systemd/zram-generator.c
 
 ## thinkpad
 
-- fan: leave it to EC firmware (`level auto`); no thinkfan, since the EC `CPU` sensor can freeze after resume and keep the fan off
-- lid close: ignore
-
 ```bash
+# lid close: ignore
 sudo sed -i 's/^#\?HandleLidSwitch=.*/HandleLidSwitch=ignore/' /etc/systemd/logind.conf
 ```
 
