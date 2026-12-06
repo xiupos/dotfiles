@@ -296,7 +296,7 @@ paru -S keybase-bin
 paru -S uxplay
 
 # start uxplay
-systemctl --user start uxplay
+systemctl --user enable uxplay --now
 ```
 
 password: `pw` in `~/.config/uxplayrc`
