@@ -296,8 +296,10 @@ paru -S keybase-bin
 paru -S uxplay
 
 # start uxplay
-# systemctl --user start uxplay
+systemctl --user start uxplay
 ```
+
+password: `pw` in `~/.config/uxplayrc`
 
 ## texlive
 
