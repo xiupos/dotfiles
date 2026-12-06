@@ -1,0 +1,13 @@
+[Unit]
+Description=AirPlay Unix mirroring server
+# Needs WAYLAND_DISPLAY, which the session sets only after login
+PartOf=graphical-session.target
+After=graphical-session.target
+
+[Service]
+# autovideosink picks gtkwaylandsink, which opens an empty window at startup
+ExecStart=/usr/bin/uxplay -vs waylandsink
+Restart=on-failure
+
+[Install]
+WantedBy=graphical-session.target

@@ -295,8 +295,8 @@ paru -S keybase-bin
 ```bash
 paru -S uxplay
 
-# start uxplay
-systemctl --user enable uxplay --now
+# enabled by chezmoi (~/.config/systemd/user/uxplay.service)
+systemctl --user start uxplay
 ```
 
 password: `pw` in `~/.config/uxplayrc`
