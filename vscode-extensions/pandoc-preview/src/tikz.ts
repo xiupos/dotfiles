@@ -8,23 +8,25 @@ export interface TikzBlock {
   line: number;
 }
 
-// One item of `{#id .class key=value key="quoted value"}`. The id is accepted but not kept
-const ITEM = /\s*(?:#[^\s{}]+|\.([^\s{}]+)|([\w:.-]+)=(?:"((?:\\.|[^"\\])*)"|'((?:\\.|[^'\\])*)'|([^\s"']+)))/y;
+// One item of `{#id .class key=value key="quoted value"}`
+const ITEM = /\s*(?:#([^\s{}]+)|\.([^\s{}]+)|([\w:.-]+)=(?:"((?:\\.|[^"\\])*)"|'((?:\\.|[^'\\])*)'|([^\s"']+)))/y;
 // In quoted values a backslash escapes ASCII punctuation only (as in Pandoc), so "$\alpha$" keeps it
 const unescape = (s: string) => s.replace(/\\([!-/:-@[-`{-~])/g, "$1");
 
-/** The classes and key=value pairs of Pandoc attributes (the inside of `{...}`), or undefined if not valid */
-export function parseAttrs(src: string): { classes: string[]; attrs: Record<string, string> } | undefined {
+/** The id, classes and key=value pairs of Pandoc attributes (the inside of `{...}`), or undefined if not valid */
+export function parseAttrs(src: string): { id?: string; classes: string[]; attrs: Record<string, string> } | undefined {
+  let id: string | undefined;
   const classes: string[] = [];
   const attrs: Record<string, string> = {};
   ITEM.lastIndex = 0;
   while (src.slice(ITEM.lastIndex).trim()) {
     const m = ITEM.exec(src);
     if (!m) return undefined;
-    if (m[1]) classes.push(m[1]);
-    else if (m[2]) attrs[m[2]] = m[5] ?? unescape(m[3] ?? m[4]);
+    if (m[1]) id = m[1];
+    else if (m[2]) classes.push(m[2]);
+    else if (m[3]) attrs[m[3]] = m[6] ?? unescape(m[4] ?? m[5]);
   }
-  return { classes, attrs };
+  return { id, classes, attrs };
 }
 
 /** For a tikz fence info string (`tikz`, `tikz {...}`, `{.tikz ...}`: the first class is tikz), its caption */
@@ -33,6 +35,14 @@ export function tikzFence(info: string): { caption?: string } | undefined {
   const a = m && (m[2] !== undefined ? parseAttrs(m[2]) : { classes: [], attrs: {} });
   if (!a || (m[1] || a.classes[0]) !== "tikz") return undefined;
   return { caption: a.attrs.caption };
+}
+
+/** Inline Markdown of an attribute (caption, title) as HTML */
+export function renderAttr(md: any, src: string, env: any): string {
+  return md
+    .renderInline(src, env)
+    .replace(/ data-line="\d+"/g, "") // lines of the attribute, not of the document
+    .replace(/<span id="markdown-mermaid"[^>]*><\/span>/g, ""); // added by the built-in Mermaid plugin to every render
 }
 
 export function tikzPlugin(md: any, render: (block: TikzBlock, env: any) => string): void {

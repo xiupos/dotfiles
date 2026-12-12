@@ -6,8 +6,9 @@ VS Code 標準の Markdown プレビューを、Pandoc（`-d article-ja` / `-d b
 - 段落に1つだけの画像を、alt をキャプションにした図にする
 - PDF の画像を PNG にして表示する
 - 脚注を文書の末尾ではなく、参照した節の終わりに出す
+- `::: theorem` などの div を、定理・定義・証明の見出し付きで出す
 
-図番号の表示と `[@fig:…]` の解決はしない（PDF では pandoc-crossref が行う）。
+図・定理の番号の表示と `[@fig:…]`、`[@thm:…]` の解決はしない（PDF では pandoc-crossref と LaTeX が行う）。
 
 ## TikZ の図
 
@@ -74,6 +75,33 @@ VS Code 標準の Markdown プレビューを、Pandoc（`-d article-ja` / `-d b
   （ないと CommonMark では中身が生の HTML になる）。
 - `src` がローカルの `.pdf` の画像（`![…](outputs/fig.pdf)`）は、`pdftocairo` で 1 ページ目を PNG にして表示する。
   PDF を書き換えると描き直す。信頼されていないワークスペースでは変換しない。
+
+## 定理
+
+```md
+::: {.theorem #thm:noether title="Noether の定理"}
+連続的な対称性があれば保存量がある．
+:::
+
+::: proof
+…
+:::
+
+[@thm:noether] より…
+```
+
+- クラスは LaTeX の環境名：`theorem`（定理）、`lemma`（補題）、`proposition`（命題）、`corollary`（系）、
+  `definition`（定義）、`example`（例）、`remark`（注意）、`proof`（証明）。クラスだけなら `::: proof` とも書ける。
+- `title` は Markdown。amsthm の `\begin{theorem}[…]` にあたり、`proof` では「証明」の代わりの見出しになる。
+- Pandoc と同じく、`:::` の前には空行が要る。div は入れ子にできる。
+
+**Pandoc では**（`~/.local/share/pandoc/filters/fenced-divs.lua`）、amsthm の環境になる。
+
+- 番号は節ごとで、全種類で1つの通し番号（定理 1.1、定義 1.2、…）。環境は `common.sty`、和文の名前は `amsthm-ja.sty`。
+- これらの div の id への引用は `\cref` になる。`[@thm:x]` → 「定理 1.1」、`[@Thm:x]` → `\Cref`、`[-@thm:x]` → 番号だけ。
+  id の接頭辞は何でもよいが、`thm:`、`lem:`、`def:` などが読みやすい。
+
+**プレビューでは**、見出し（「定理（Noether の定理）．」）を本文の頭に置く。番号は出さない（節番号も出さないため）。
 
 ## 脚注
 

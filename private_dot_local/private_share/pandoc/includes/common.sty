@@ -56,12 +56,6 @@
 \providecommand{\inhibitglue}{}
 \flushbottom
 
-% amsthm
-\newtheorem{theorem}{Theorem}
-\newtheorem{lemma}{Lemma}
-\newtheorem{definition}{Definition}
-\newtheorem{proposition}{Proposition}
-
 % code block
 \usepackage{listings}
 \lstset{
@@ -81,6 +75,32 @@
 \AddToHook{cmd/appendix/after}{%
   \ifdefined\chapter \crefalias{chapter}{appendix}\crefalias{section}{subappendix}%
   \else \crefalias{section}{appendix}\crefalias{subsection}{subappendix}\fi}
+
+% amsthm (fenced-divs.lua): one counter, by section. In a hook to follow amsthm-ja.sty;
+% skipped in the TikZ preview (standalone has no sections)
+\AddToHook{begindocument/before}{\ifcsname c@section\endcsname
+  \providecommand\theoremname{Theorem}\providecommand\lemmaname{Lemma}
+  \providecommand\propositionname{Proposition}\providecommand\corollaryname{Corollary}
+  \providecommand\definitionname{Definition}\providecommand\examplename{Example}
+  \providecommand\remarkname{Remark}
+  \theoremstyle{plain}
+  \newtheorem{theorem}{\theoremname}[section]
+  \newtheorem{lemma}[theorem]{\lemmaname}
+  \newtheorem{proposition}[theorem]{\propositionname}
+  \newtheorem{corollary}[theorem]{\corollaryname}
+  \theoremstyle{definition}
+  \newtheorem{definition}[theorem]{\definitionname}
+  \newtheorem{example}[theorem]{\examplename}
+  \theoremstyle{remark}
+  \newtheorem{remark}[theorem]{\remarkname}
+\fi}
+% cleveref 0.21.4 calls them all "theorem"
+\AddToHook{env/lemma/begin}{\crefalias{theorem}{lemma}}
+\AddToHook{env/proposition/begin}{\crefalias{theorem}{proposition}}
+\AddToHook{env/corollary/begin}{\crefalias{theorem}{corollary}}
+\AddToHook{env/definition/begin}{\crefalias{theorem}{definition}}
+\AddToHook{env/example/begin}{\crefalias{theorem}{example}}
+\AddToHook{env/remark/begin}{\crefalias{theorem}{remark}}
 
 % macro
 \newcommand{\slashed}[1]{{\displaystyle{\not}{#1}}}

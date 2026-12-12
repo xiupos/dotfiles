@@ -84,3 +84,33 @@
   text-align: left;
 }
 
+
+/* Theorems: run-in head as in amsthm */
+.pandoc-theorem {
+  margin: 1em 0;
+}
+.pandoc-theorem::after {
+  content: "";
+  display: block;
+  clear: both;
+}
+.pandoc-theorem-head {
+  float: left;
+  margin-right: 0.5em;
+  font-weight: bold;
+}
+.pandoc-theorem.remark > .pandoc-theorem-head,
+.pandoc-theorem.proof > .pandoc-theorem-head {
+  font-weight: normal;
+  font-style: italic;
+}
+.pandoc-theorem > :nth-child(2) {
+  margin-top: 0;
+}
+.pandoc-theorem > :last-child {
+  margin-bottom: 0;
+}
+.pandoc-theorem.proof > :last-child::after {
+  content: "□";
+  float: right;
+}

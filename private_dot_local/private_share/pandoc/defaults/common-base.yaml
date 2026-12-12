@@ -21,9 +21,9 @@ metadata:
 filters:
   - include-files.lua
   - tikz.lua  # before unicode-math.lua and pandoc-crossref
+  - fenced-divs.lua  # before unicode-math.lua
   - unicode-math.lua
   - pandoc-crossref
-  - fenced-divs.lua
   - url-encode.lua
   # - numbered.lua
   - dedupe-table-label.lua

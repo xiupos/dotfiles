@@ -4,7 +4,8 @@ import * as vscode from "vscode";
 import { ResultCache, Scheduler } from "./cache.ts";
 import { figurePlugin } from "./figure.ts";
 import { footnotePlugin } from "./footnote.ts";
-import { tikzPlugin, type TikzBlock } from "./tikz.ts";
+import { theoremPlugin } from "./theorem.ts";
+import { renderAttr, tikzPlugin, type TikzBlock } from "./tikz.ts";
 import { loadUnicodeMath, type UnicodeMath } from "./unicode.ts";
 import { buildPreamble, compile, pdfToPng, resolvePath, Formats, PDF_DPI, sha256, type Preamble, type Result } from "./tex.ts";
 
@@ -63,12 +64,7 @@ export function activate(context: vscode.ExtensionContext) {
   function renderFigure(block: TikzBlock, env: any, md: any): string {
     const doc: vscode.Uri | undefined = env.currentDocument instanceof vscode.Uri ? env.currentDocument : undefined;
     const c = vscode.workspace.getConfiguration("tikz", doc);
-    const caption = block.caption?.trim()
-      ? `<figcaption>${md
-          .renderInline(block.caption, env)
-          .replace(/ data-line="\d+"/g, "") // lines of the caption source, not of the document
-          .replace(/<span id="markdown-mermaid"[^>]*><\/span>/g, "")}</figcaption>` // marker the built-in Mermaid plugin adds to every render
-      : "";
+    const caption = block.caption?.trim() ? `<figcaption>${renderAttr(md, block.caption, env)}</figcaption>` : "";
     const figure = (state: string, body: string) =>
       `<figure class="tikz-figure code-line${c.get("preview.adaptToTheme", true) ? " tikz-adapt" : ""}" data-line="${block.line}" data-tikz-state="${state}">` +
       `<div class="tikz-body">${body}</div>${caption}</figure>\n`;
@@ -161,6 +157,7 @@ export function activate(context: vscode.ExtensionContext) {
       tikzPlugin(md, (block, env) => renderFigure(block, env, md));
       figurePlugin(md, renderPdf);
       footnotePlugin(md);
+      theoremPlugin(md);
       return md;
     },
   };

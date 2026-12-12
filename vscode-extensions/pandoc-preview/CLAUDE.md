@@ -7,6 +7,8 @@
 - **TikZ の記法は Pandoc フィルタと一致させる。** 変えるときは chezmoi ソースの
   `private_dot_local/private_share/pandoc/filters/tikz.lua` も同じに変え、両方を確かめる。
   ラベルなしの ` ```tikz ` の出力（`\begin{figure}\centering … \end{figure}`）は既存の文書が使っているので変えない。
+- **定理のクラスは Pandoc と一致させる。** `src/theorem.ts` の `NAMES`、`fenced-divs.lua` の `THEOREMS`、`common.sty` の `\newtheorem`、
+  `amsthm-ja.sty` と `cleveref-ja.sty` の名前を一緒に変える。
 - **画像の図になる条件は Pandoc に合わせる。** 変えるときは `test/fixtures/figures.md` を `pandoc -t native` に通し、
   `Figure` になる画像が一致することを確かめる。
 - VS Code の Markdown エンジンはトークンを文書のバージョンごとにキャッシュする。TikZ の結果は render の段階

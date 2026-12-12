@@ -1,6 +1,15 @@
 %%% START OF amsthm-ja.sty
 
 % Babel との競合を避けるため再定義
-\AtBeginDocument{\providecommand{\proofname}{Proof}}
+\AtBeginDocument{\providecommand{\proofname}{証明}}
+
+% 定理環境の名前. 和文の太字は \bfseries では出ないので \textbf
+\newcommand\theoremname{\textbf{定理}}
+\newcommand\lemmaname{\textbf{補題}}
+\newcommand\propositionname{\textbf{命題}}
+\newcommand\corollaryname{\textbf{系}}
+\newcommand\definitionname{\textbf{定義}}
+\newcommand\examplename{\textbf{例}}
+\newcommand\remarkname{注意}
 
 %%% END OF amsthm-ja.sty
