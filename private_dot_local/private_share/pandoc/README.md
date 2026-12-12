@@ -1,7 +1,5 @@
 # Pandoc
 
-## 使い方
-
 ```bash
 # 英文レポート / 和文レポート
 pandoc -d article test.md -o test.pdf
@@ -12,21 +10,21 @@ pandoc -d book test.md -o test.pdf
 pandoc -d book-ja test.md -o test.pdf
 ```
 
-### 文献の引用
+## 文献の引用
 
-`[@Kugo:1989]` のようにキーを書くだけで、Refdir のライブラリ (`$REFDIR`、なければ `~/Literature`) から引用される。
-biblatex + biber で、スタイルは `hepja` (`~/.local/share/texmf/tex/latex/hepja`)：JHEP 風の引用順の番号で、`langid = {japanese}` の文献は和文の書き方 (姓名、『書名』、訳者) になる。
+| 書き方 | PDF |
+|---|---|
+| `[@Kugo:1989]` | [1] |
+| `[@Kugo:1989; @Peskin:1995ev]` | [1, 2] |
+| `[@Peskin:1995ev, p. 82]` | [2, p. 82] |
+| `@Kugo:1989 によれば` | 九後 [1] によれば |
 
-latexmk が LaTeX の各回の後に `refdir bib` で引用分を `<job>-refdir.bib` に書き出す (`~/.latexmkrc`)。
-ライブラリにないキーは INSPIRE の texkey として Refdir に追加される。
+- キーは Refdir (`$REFDIR`、なければ `~/Literature`)。ないキーは INSPIRE から追加される
+- スタイルは `hepja`。`langid = {japanese}` の文献は『書名』などの和文の書き方
 
-### 定理環境
+## 定理環境
 
 ```md
-::: {.definition #def:group}
-集合 $G$ と演算 $\cdot$ の組が**群**であるとは…
-:::
-
 ::: {.theorem #thm:noether title="Noether の定理"}
 連続的な対称性があれば保存量がある．
 :::
@@ -34,15 +32,12 @@ latexmk が LaTeX の各回の後に `refdir bib` で引用分を `<job>-refdir.
 ::: proof
 …
 :::
-
-::: {.proof title="[@thm:noether] の証明"}
-…
-:::
-
-[@thm:noether] と [@def:group] から…
 ```
 
-→ 「**定義 1.1.** 集合 $G$ と…」「**定理 1.2** (Noether の定理). 連続的な…」「証明. …　□」「定理 1.2 と定義 1.1 から…」
+| 書き方 | PDF |
+|---|---|
+| `::: {.theorem title="…"}` | **定理 1.2** (…). |
+| `[@thm:noether]` / `[@Thm:noether]` / `[-@thm:noether]` | 定理 1.2 / 文頭用 / 1.2 |
 
 - クラスは `theorem`、`lemma`、`proposition`、`corollary`、`definition`、`example`、`remark`、`proof`
-- 番号は節ごとの通し番号。`[@Thm:x]` は文頭用 (`\Cref`)、`[-@thm:x]` は番号だけ
+- 番号は節ごとの通し番号
