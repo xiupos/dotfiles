@@ -6,7 +6,7 @@ pandoc -d article test.md -o test.pdf
 pandoc -d article-ja test.md -o test.pdf
 
 # 英文書籍 / 和文書籍
-pandoc -d book test.md -o test.pdf
+-pandoc -d book test.md -o test.pdf
 pandoc -d book-ja test.md -o test.pdf
 ```
 

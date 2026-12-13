@@ -1,5 +1,5 @@
 pkgname=illust-shelf-git
-pkgver=r82.g3ade94e
+pkgver=r91.gfa92f67
 pkgrel=1
 pkgdesc='Browse and organize illustrations with tags (GNOME app)'
 arch=(x86_64)

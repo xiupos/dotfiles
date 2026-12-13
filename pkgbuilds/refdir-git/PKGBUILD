@@ -1,5 +1,5 @@
 pkgname=refdir-git
-pkgver=r75.g079d8a6
+pkgver=r84.g350de44
 pkgrel=1
 pkgdesc='Keep a library of references as a folder of files (command and GNOME app)'
 arch=(x86_64)

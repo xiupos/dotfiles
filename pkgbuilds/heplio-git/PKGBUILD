@@ -1,5 +1,5 @@
 pkgname=heplio-git
-pkgver=r48.gdf4adeb
+pkgver=r58.g71a5714
 pkgrel=1
 pkgdesc='Search INSPIRE-HEP for papers (command and GNOME app)'
 arch=(x86_64)
