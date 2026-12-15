@@ -1,11 +1,17 @@
 %%% START OF font-ja.sty
 
 \ifdefined\setminchofont
-  % 源ノ明朝・源ノ角ゴシック (Source Han TrueType)
-  \setminchofont{SourceHanSerifJP-Regular.ttf}
-  \setboldminchofont{SourceHanSerifJP-Medium.ttf}
-  \setgothicfont{SourceHanSansJP-Regular.ttf}
-  \setboldgothicfont{SourceHanSansJP-Medium.ttf}
+  % 源ノ明朝・源ノ角ゴシック (Source Han TrueType); without them (Overleaf), IPAex.
+  \ExplSyntaxOn
+  \sys_get_shell:nnNF { kpsewhich~SourceHanSerifJP-Regular.ttf } { } \l_tmpa_tl
+    { \tl_clear:N \l_tmpa_tl }
+  \tl_if_blank:VF \l_tmpa_tl {
+    \setminchofont{SourceHanSerifJP-Regular.ttf}
+    \setboldminchofont{SourceHanSerifJP-Medium.ttf}
+    \setgothicfont{SourceHanSansJP-Regular.ttf}
+    \setboldgothicfont{SourceHanSansJP-Medium.ttf}
+  }
+  \ExplSyntaxOff
   \usepackage[semibold,scale=1.05]{sourcesans}
   \DeclareFontShape{C70}{gt}{semibold}{n}{<->CJKssub*gt/bx/n}{\CJKnormal}
   \DeclareFontShape{C70}{mc}{semibold}{n}{<->CJKssub*mc/bx/n}{\CJKnormal}
