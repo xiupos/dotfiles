@@ -10,7 +10,7 @@ variables:
   graphics: true
   linkcolor: blue
   indent: true
-  biblio-style: hepja
+  biblio-style: numeric-comp
   biblatexoptions: [language=english]
 
 number-sections: true

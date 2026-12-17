@@ -1,6 +1,8 @@
-% hepja: JHEP-like, with Japanese entries (langid = japanese)
-\ProvidesFile{hepja.bbx}[2026/11/15 hepja: JHEP-like, with Japanese entries by langid]
-\RequireBibliographyStyle{numeric}
+%%% START OF hepja.sty
+
+% biblatex style, inline so that the .tex compiles anywhere (Overleaf); after numeric-comp
+\ifdefined\addbibresource
+\makeatletter
 
 \ExecuteBibliographyOptions{
   sorting=none, giveninits=true, maxbibnames=10, minbibnames=1,
@@ -240,4 +242,7 @@
 \DeclareBibliographyAlias{manual}{misc}
 \DeclareBibliographyAlias{software}{misc}
 
-\endinput
+\makeatother
+\fi
+
+%%% END OF hepja.sty

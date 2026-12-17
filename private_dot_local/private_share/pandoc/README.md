@@ -10,6 +10,15 @@ pandoc -d article-ja test.md -o test.pdf
 pandoc -d book-ja test.md -o test.pdf
 ```
 
+## Overleaf
+
+```bash
+pandoc -d article-ja -d overleaf test.md -o main.tex
+```
+
+- `main.tex` だけで pdfLaTeX でコンパイルできる。文献は `filecontents*` で埋め込まれる
+- 源ノ明朝・源ノ角ゴシックがなければ IPAex になる
+
 ## 文献の引用
 
 | 書き方 | PDF |
@@ -20,7 +29,7 @@ pandoc -d book-ja test.md -o test.pdf
 | `@Kugo:1989 によれば` | 九後 [1] によれば |
 
 - キーは Refdir (`$REFDIR`、なければ `~/Literature`)。ないキーは INSPIRE から追加される
-- スタイルは `hepja`。`langid = {japanese}` の文献は『書名』などの和文の書き方
+- スタイルは `hepja` (`includes/hepja.sty`)。`langid = {japanese}` の文献は『書名』などの和文の書き方
 
 ## 定理環境
 
