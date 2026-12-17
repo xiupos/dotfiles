@@ -1,0 +1,88 @@
+{
+  "mcpServers": {
+    "inspirehep": {
+      "command": "uvx",
+      "args": [
+        "--from",
+        "git+https://github.com/MohamedElashri/inspirehep-mcp",
+        "inspirehep-mcp"
+      ]
+    },
+    "arxiv-latex": {
+      "command": "uvx",
+      "args": [
+        "--from",
+        "git+https://github.com/takashiishida/arxiv-latex-mcp",
+        "--with",
+        "mcp<2",
+        "arxiv-latex-mcp"
+      ]
+    },
+    "zotero": {
+      "command": "{{ .chezmoi.homeDir }}/.local/bin/zotero-mcp",
+      "env": {
+        "ZOTERO_LOCAL": "true",
+        "ZOTERO_EMBEDDING_MODEL": "default"
+      }
+    },
+    "obsidian-notes": {
+      "command": "npx",
+      "args": [
+        "@bitbonsai/mcpvault",
+        "{{ .chezmoi.homeDir }}/Notes"
+      ]
+    },
+    "nixos": {
+      "command": "uvx",
+      "args": [
+        "mcp-nixos"
+      ]
+    },
+    "arch-linux": {
+      "command": "uvx",
+      "args": [
+        "--from",
+        "git+https://github.com/nihalxkumar/arch-mcp",
+        "--with",
+        "mcp<2",
+        "arch-ops-server"
+      ]
+    },
+    "github": {
+      "command": "{{ .chezmoi.homeDir }}/.local/bin/with-secrets",
+      "args": [
+        "docker",
+        "run",
+        "-i",
+        "--rm",
+        "-e",
+        "GITHUB_PERSONAL_ACCESS_TOKEN",
+        "-e",
+        "GITHUB_READ_ONLY=1",
+        "-e",
+        "GITHUB_LOCKDOWN_MODE=1",
+        "ghcr.io/github/github-mcp-server"
+      ]
+    },
+    "grafana": {
+      "command": "uvx",
+      "args": [
+        "mcp-grafana"
+      ],
+      "env": {
+        "GRAFANA_URL": "https://monitor.tail7b2934.ts.net/"
+      }
+    },
+    "wayback-machine": {
+      "command": "{{ .chezmoi.homeDir }}/.local/bin/with-secrets",
+      "args": [
+        "npx",
+        "-y",
+        "mcp-wayback-machine"
+      ]
+    },
+    "claude-univ": {
+      "command": "{{ .chezmoi.homeDir }}/.local/bin/claude-univ-mcp.py"
+    }
+  }
+}

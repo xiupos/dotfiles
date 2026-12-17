@@ -1,0 +1,7 @@
+#!/bin/sh
+# The desktop app rewrites this file, so replace only mcpServers and keep its own keys
+servers=$(cat <<'EOF'
+{{ includeTemplate "private_dot_config/mcp/servers.json.tmpl" . }}
+EOF
+)
+jq -nj --argjson s "$servers" '(try input catch {}) | .mcpServers = $s.mcpServers'
