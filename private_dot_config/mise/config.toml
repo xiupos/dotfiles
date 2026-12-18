@@ -19,6 +19,9 @@ fzf = "latest"
 gh = "latest"
 hexyl = "latest"
 just = "latest"
+"npm:@plutojl/cli" = { version = "0.13.1", allow_low_downloads = true, allow_exotic_deps = [
+  "msgpack-lite",
+] }
 rclone = "latest"
 typst = "latest"
 usage = "latest"

@@ -1,0 +1,100 @@
+#!/usr/bin/env bash
+# Pluto with its secret kept on, driven by @plutojl/cli
+#   pluto-cli start                    Pluto and the tool server; Ctrl+C stops both
+#   pluto-cli open NOTEBOOK...         open existing notebooks
+#   pluto-cli list                     paths of open notebooks, also those opened in the browser
+#   pluto-cli call|tools|status ...    passed to plutojl-cli
+# Ports: PLUTO_PORT (1234), PLUTO_MCP_PORT (3100)
+set -euo pipefail
+
+pluto_port=${PLUTO_PORT:-1234}
+mcp_port=${PLUTO_MCP_PORT:-3100}
+state=${XDG_RUNTIME_DIR:-/tmp}/pluto-cli
+secret_file=$state/$pluto_port.secret
+preload=${XDG_DATA_HOME:-$HOME/.local/share}/pluto-cli/localhost.cjs
+export NODE_OPTIONS="--require=$preload --disable-warning=ExperimentalWarning"
+
+die() { echo "pluto-cli: $*" >&2; exit 1; }
+
+# The secret goes through files and the environment, not argv, which other users can read
+pluto_get() {
+  curl -sf -G "http://127.0.0.1:$pluto_port/$1" --data-urlencode "secret@$secret_file" "${@:2}"
+}
+
+need_pluto() {
+  [[ -s $secret_file ]] || die "no Pluto on :$pluto_port; run pluto-cli start"
+}
+
+start() {
+  mkdir -p -m 700 "$state"
+  # umask only here: Pluto inherits it and would write notebooks as 600
+  (umask 077; : >"$secret_file")
+  trap 'kill $(jobs -p) 2>/dev/null; rm -f "$secret_file"' EXIT
+  # Background jobs ignore Ctrl+C and bash waits on them, so turn it into an exit
+  trap 'exit 130' INT TERM
+
+  # run! returns at once, so sleep to keep Julia alive
+  julia -e '
+    import Pluto
+    o = Pluto.Configuration.from_flat_kwargs(;
+      port = parse(Int, ARGS[1]), launch_browser = true, auto_reload_from_file = true)
+    s = Pluto.ServerSession(; options = o)
+    write(ARGS[2], s.secret)
+    Pluto.run!(s)
+    while true; sleep(3600); end
+  ' "$pluto_port" "$secret_file" &
+  local julia_pid=$!
+  until [[ -s $secret_file ]] && pluto_get "" >/dev/null; do
+    kill -0 "$julia_pid" 2>/dev/null || die "Pluto did not start"
+    sleep 1
+  done
+
+  # 127.0.0.1, not localhost: Node tries ::1 first, where Pluto does not listen
+  local url="http://127.0.0.1:$pluto_port/?secret=$(<"$secret_file")"
+  echo "Pluto: $url"
+  PLUTO_SERVER_URL=$url plutojl-cli run --mcp-port "$mcp_port" &
+  wait -n
+}
+
+# plutojl-cli opens notebooks without the secret, so Pluto refuses it
+open_notebooks() {
+  need_pluto
+  local nb path
+  for nb in "$@"; do
+    [[ -f $nb ]] || die "$nb: no such file"
+    path=$(realpath "$nb")
+    pluto_get open -X POST --data-urlencode "path=$path" >/dev/null || die "$path: Pluto did not open it"
+    echo "$path"
+  done
+}
+
+# plutojl-cli lists only the notebooks it opened. Pluto's /notebooklist is a MsgPack
+# map of notebook ID to path, both strings, which is all this decodes
+list_notebooks() {
+  need_pluto
+  pluto_get notebooklist | python3 -c '
+import sys
+b, i = sys.stdin.buffer.read(), 1
+def num(n):
+    global i
+    i += n
+    return int.from_bytes(b[i - n:i], "big")
+def string():
+    global i
+    t = b[i]; i += 1
+    n = t & 0x1f if 0xa0 <= t <= 0xbf else num({0xd9: 1, 0xda: 2, 0xdb: 4}[t])
+    i += n
+    return b[i - n:i].decode()
+t = b[0]
+for _ in range(t & 0x0f if 0x80 <= t <= 0x8f else num({0xde: 2, 0xdf: 4}[t])):
+    string(); print(string())
+' | sort
+}
+
+case ${1:-} in
+  start) start ;;
+  open) shift; (($#)) || die "usage: pluto-cli open NOTEBOOK..."; open_notebooks "$@" ;;
+  list) list_notebooks ;;
+  call | tools | status) exec plutojl-cli "$@" --mcp-port "$mcp_port" ;;
+  *) sed -n '2,7s/^# \?//p' "$0"; exit 2 ;;
+esac
