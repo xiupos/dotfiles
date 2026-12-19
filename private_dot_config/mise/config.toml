@@ -44,6 +44,7 @@ zoxide = "latest"
 # secrets
 age = "latest"
 sops = "latest"
+"github:str4d/age-plugin-yubikey" = "latest"
 
 # pandoc-crossref is built against a specific pandoc; bump together
 pandoc = "3.13"
