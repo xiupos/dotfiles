@@ -196,6 +196,7 @@ local symbols = {
   ["≀"] = "\\wr",
   ["≁"] = "\\nsim",
   ["≂"] = "\\eqsim",
+  ["≃"] = "\\simeq",
   ["≅"] = "\\cong",
   ["≇"] = "\\ncong",
   ["≈"] = "\\approx",
