@@ -1,0 +1,11 @@
+--- a/platen-app/src/workers/compiler_thread.rs
++++ b/platen-app/src/workers/compiler_thread.rs
+@@ -77,7 +77,7 @@
+             tex_prep,
+         } => {
+             let parsed = mitex_parser::parse(
+-                &pre_convert[tex_prep.end..],
++                &pre_convert[tex_prep.start..],
+                 mitex_spec_gen::DEFAULT_SPEC.clone(),
+             );
+             let mut converted = match mitex::convert_text(parsed) {
