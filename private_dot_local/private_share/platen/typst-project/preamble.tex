@@ -1,0 +1,107 @@
+% Platen uses MiTeX so only some LaTeX features are supported.
+\newcommand{\quantity}[1]{\left\{ #1 \right\}}
+\newcommand{\qty}[1]{\left\{ #1 \right\}}
+\newcommand{\pqty}[1]{\left( #1 \right)}
+\newcommand{\bqty}[1]{\left[ #1 \right]}
+\newcommand{\vqty}[1]{\left\vert #1 \right\vert}
+\newcommand{\Bqty}[1]{\left\{ #1 \right\}}
+\newcommand{\mqty}[1]{\begin{matrix} #1 \end{matrix}}
+\newcommand{\pmqty}[1]{\left( \begin{matrix} #1 \end{matrix} \right)}
+\newcommand{\bmqty}[1]{\left[ \begin{matrix} #1 \end{matrix} \right]}
+\newcommand{\vmqty}[1]{\left\vert \begin{matrix} #1 \end{matrix} \right\vert}
+\newcommand{\mdet}[1]{\left| \begin{matrix} #1 \end{matrix} \right|}
+\newcommand{\absolutevalue}[1]{\left\vert #1 \right\vert}
+\newcommand{\abs}[1]{\left\vert #1 \right\vert}
+\newcommand{\norm}[1]{\left\Vert #1 \right\Vert}
+\newcommand{\evaluated}[1]{#1 \vert}
+\newcommand{\eval}[1]{#1 \vert}
+\newcommand{\order}[1]{\mathcal{O} \left( #1 \right)}
+\newcommand{\commutator}[2]{\left[ #1 , #2 \right]}
+\newcommand{\comm}[2]{\left[ #1 , #2 \right]}
+\newcommand{\anticommutator}[2]{\left\{ #1 , #2 \right\}}
+\newcommand{\acomm}[2]{\left\{ #1 , #2 \right\}}
+\newcommand{\poissonbracket}[2]{\left\{ #1 , #2 \right\}}
+\newcommand{\pb}[2]{\left\{ #1 , #2 \right\}}
+\newcommand{\vectorbold}[1]{\boldsymbol{ #1 }}
+\newcommand{\vb}[1]{\boldsymbol{ #1 }}
+\newcommand{\vectorarrow}[1]{\vec{\boldsymbol{ #1 }}}
+\newcommand{\va}[1]{\vec{\boldsymbol{ #1 }}}
+\newcommand{\vectorunit}[1]{{\boldsymbol{\hat{ #1 }}}}
+\newcommand{\vu}[1]{{\boldsymbol{\hat{ #1 }}}}
+\newcommand{\dotproduct}{\boldsymbol\cdot}
+\newcommand{\vdot}{\boldsymbol\cdot}
+\newcommand{\crossproduct}{\boldsymbol\times}
+\newcommand{\cross}{\boldsymbol\times}
+\newcommand{\cp}{\boldsymbol\times}
+\newcommand{\gradient}{\boldsymbol\nabla}
+\newcommand{\grad}{\boldsymbol\nabla}
+\newcommand{\divergence}{\grad\vdot}
+\newcommand{\div}{\grad\vdot}
+\newcommand{\curl}{\grad\cross}
+\newcommand{\laplacian}{\nabla^2}
+\newcommand{\tr}{\operatorname{tr}}
+\newcommand{\Tr}{\operatorname{Tr}}
+\newcommand{\rank}{\operatorname{rank}}
+\newcommand{\erf}{\operatorname{erf}}
+\newcommand{\Res}{\operatorname{Res}}
+\newcommand{\principalvalue}{\mathcal{P}}
+\newcommand{\pv}{\mathcal{P}}
+\newcommand{\PV}{\operatorname{P.V.}}
+\newcommand{\Re}[1]{\operatorname{Re} \left\{ #1 \right\}}
+\newcommand{\Im}[1]{\operatorname{Im} \left\{ #1 \right\}}
+\newcommand{\qqtext}[1]{\quad\text{ #1 }\quad}
+\newcommand{\qq}[1]{\quad\text{ #1 }\quad}
+\newcommand{\qcomma}{\text{,}\quad}
+\newcommand{\qc}{\text{,}\quad}
+\newcommand{\qcc}{\quad\text{c.c.}\quad}
+\newcommand{\qif}{\quad\text{if}\quad}
+\newcommand{\qthen}{\quad\text{then}\quad}
+\newcommand{\qelse}{\quad\text{else}\quad}
+\newcommand{\qotherwise}{\quad\text{otherwise}\quad}
+\newcommand{\qunless}{\quad\text{unless}\quad}
+\newcommand{\qgiven}{\quad\text{given}\quad}
+\newcommand{\qusing}{\quad\text{using}\quad}
+\newcommand{\qassume}{\quad\text{assume}\quad}
+\newcommand{\qsince}{\quad\text{since}\quad}
+\newcommand{\qlet}{\quad\text{let}\quad}
+\newcommand{\qfor}{\quad\text{for}\quad}
+\newcommand{\qall}{\quad\text{all}\quad}
+\newcommand{\qeven}{\quad\text{even}\quad}
+\newcommand{\qodd}{\quad\text{odd}\quad}
+\newcommand{\qinteger}{\quad\text{integer}\quad}
+\newcommand{\qand}{\quad\text{and}\quad}
+\newcommand{\qor}{\quad\text{or}\quad}
+\newcommand{\qas}{\quad\text{as}\quad}
+\newcommand{\qin}{\quad\text{in}\quad}
+\newcommand{\differential}{\mathrm{d}}
+\newcommand{\dd}{\mathrm{d}}
+\newcommand{\derivative}[2]{\frac{\mathrm{d}{ #1 }}{\mathrm{d}{ #2 }}}
+\newcommand{\dv}[2]{\frac{\mathrm{d}{ #1 }}{\mathrm{d}{ #2 }}}
+\newcommand{\partialderivative}[2]{\frac{\partial{ #1 }}{\partial{ #2 }}}
+\newcommand{\pdv}[2]{\frac{\partial{ #1 }}{\partial{ #2 }}}
+\newcommand{\variation}{\delta}
+\newcommand{\var}{\delta}
+\newcommand{\functionalderivative}[2]{\frac{\delta{ #1 }}{\delta{ #2 }}}
+\newcommand{\fdv}[2]{\frac{\delta{ #1 }}{\delta{ #2 }}}
+\newcommand{\ket}[1]{\left\vert { #1 } \right\rangle}
+\newcommand{\bra}[1]{\left\langle { #1} \right\vert}
+\newcommand{\innerproduct}[2]{\left\langle {#1} \mid { #2} \right\rangle}
+\newcommand{\braket}[2]{\left\langle {#1} \mid { #2} \right\rangle}
+\newcommand{\outerproduct}[2]{\left\vert { #1 } \right\rangle\left\langle { #2} \right\vert}
+\newcommand{\dyad}[2]{\left\vert { #1 } \right\rangle\left\langle { #2} \right\vert}
+\newcommand{\ketbra}[2]{\left\vert { #1 } \right\rangle\left\langle { #2} \right\vert}
+\newcommand{\op}[2]{\left\vert { #1 } \right\rangle\left\langle { #2} \right\vert}
+\newcommand{\expectationvalue}[1]{\left\langle {#1 } \right\rangle}
+\newcommand{\expval}[1]{\left\langle {#1 } \right\rangle}
+\newcommand{\ev}[1]{\left\langle {#1 } \right\rangle}
+\newcommand{\matrixelement}[3]{\left\langle{ #1 }\right\vert{ #2 }\left\vert{#3}\right\rangle}
+\newcommand{\matrixel}[3]{\left\langle{ #1 }\right\vert{ #2 }\left\vert{#3}\right\rangle}
+\newcommand{\mel}[3]{\left\langle{ #1 }\right\vert{ #2 }\left\vert{#3}\right\rangle}
+\newcommand{\slashed}[1]{{{ #1 } \!\!\! / }}
+\newcommand{\ce}[1]{\mathrm{ #1 }}
+\newcommand{\si}[1]{\mathrm{#1}}
+\newcommand{\SI}[2]{{#1}\,\mathrm{#2}}
+\newcommand{\micro}{\mu}
+\newcommand{\ohm}{\Omega}
+\newcommand{\num}[1]{#1}
+
