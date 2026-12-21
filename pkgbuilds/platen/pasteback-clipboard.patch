@@ -1,0 +1,204 @@
+diff --git a/pasteback/src/browser/copy.rs b/pasteback/src/browser/copy.rs
+index 0514010..35c11da 100644
+--- a/pasteback/src/browser/copy.rs
++++ b/pasteback/src/browser/copy.rs
+@@ -1,4 +1,5 @@
+ const MIME_TYPE: &str = "application/x-vnd.google-docs-drawings-object+wrapped";
++// https://github.com/chromium/chromium/blob/main/ui/base/clipboard/custom_data_helper.cc
+ pub fn to_chromium(paste: &str) -> Vec<u8> {
+     const HEAD: [u8; 8] = [
+         0x00, 0x00, 0x00, 0x00, // placeholder for total object length (will set later)
+@@ -7,30 +8,37 @@ pub fn to_chromium(paste: &str) -> Vec<u8> {
+ 
+     let mut out = HEAD.to_vec();
+ 
+-    out.extend(to_4_le_bytes(MIME_TYPE.len()));
+-    out.extend(MIME_TYPE.encode_utf16().flat_map(u16::to_le_bytes));
+-    out.extend([0x00, 0x00]); // null terminator for the mime type string?
+-
+-    out.extend(to_4_le_bytes(paste.len()));
+-    out.extend(paste.encode_utf16().flat_map(u16::to_le_bytes));
++    write_pickle_string16(&mut out, MIME_TYPE);
++    write_pickle_string16(&mut out, paste);
+ 
+     let out_len = out.len();
+     out[0x00..0x04].copy_from_slice(&to_4_le_bytes(out_len - 4)); // set the total length
+     out
+ }
++fn write_pickle_string16(out: &mut Vec<u8>, s: &str) {
++    let units: Vec<u16> = s.encode_utf16().collect();
++    out.extend(to_4_le_bytes(units.len()));
++    out.extend(units.iter().flat_map(|u| u.to_le_bytes()));
++    out.resize(out.len().next_multiple_of(4), 0x00); // https://github.com/chromium/chromium/blob/main/base/pickle.cc
++}
++// https://searchfox.org/mozilla-central/source/dom/events/DataTransfer.cpp
+ pub fn to_firefox(paste: &str) -> Vec<u8> {
+-    const HEAD: [u8; 4] = [0x00, 0x00, 0x00, 0x01]; // idk what this is; can probably figure out in the Firefox source code
++    const HEAD: [u8; 4] = [0x00, 0x00, 0x00, 0x01]; // eCustomClipboardTypeId_String
++    const TAIL: [u8; 4] = [0x00, 0x00, 0x00, 0x00]; // eCustomClipboardTypeId_None
+ 
+     let mut out = HEAD.to_vec();
+ 
+-    out.extend(to_4_be_bytes(MIME_TYPE.len() * 2));
+-    out.extend(MIME_TYPE.encode_utf16().flat_map(u16::to_le_bytes));
+-
+-    out.extend(to_4_be_bytes(paste.len() * 2));
+-    out.extend(paste.encode_utf16().flat_map(u16::to_le_bytes));
++    write_firefox_string(&mut out, MIME_TYPE);
++    write_firefox_string(&mut out, paste);
+ 
++    out.extend(TAIL);
+     out
+ }
++fn write_firefox_string(out: &mut Vec<u8>, s: &str) {
++    let units: Vec<u16> = s.encode_utf16().collect();
++    out.extend(to_4_be_bytes(units.len() * 2));
++    out.extend(units.iter().flat_map(|u| u.to_le_bytes()));
++}
+ 
+ fn to_4_le_bytes(val: usize) -> [u8; 4] {
+     assert!(val < u32::MAX as _);
+diff --git a/pasteback/src/browser/paste.rs b/pasteback/src/browser/paste.rs
+index 1e4ac74..89f1d1d 100644
+--- a/pasteback/src/browser/paste.rs
++++ b/pasteback/src/browser/paste.rs
+@@ -20,7 +20,7 @@ pub fn from_firefox(data: &Vec<u8>) -> Result<ClipboardDecoded, ClipboardDecodeE
+     let mut size_buf = [0; 4];
+     data.read_exact(&mut size_buf)?;
+     if u32::from_be_bytes(size_buf) != 1 {
+-        return Err(ClipboardDecodeError::MultiItemUnsupported);
++        return Err(ClipboardDecodeError::UnexpectedFormat);
+     }
+     data.read_exact(&mut size_buf)?;
+     let mime_length = u32::from_be_bytes(size_buf) as usize;
+@@ -31,11 +31,14 @@ pub fn from_firefox(data: &Vec<u8>) -> Result<ClipboardDecoded, ClipboardDecodeE
+     let mime = String::from_utf16_lossy(mime);
+     data.read_exact(&mut size_buf)?;
+     let text_length = u32::from_be_bytes(size_buf) as usize;
+-    let (text, _rest) = data
++    let (text, mut data) = data
+         .split_at_checked(text_length)
+         .ok_or_else(|| std::io::Error::from(std::io::ErrorKind::UnexpectedEof))?;
+     let text: &[u16] = bytemuck::try_cast_slice(text).map_err(ClipboardDecodeError::Alignment)?;
+     let text = String::from_utf16_lossy(text);
++    if data.read_exact(&mut size_buf).is_ok() && u32::from_be_bytes(size_buf) != 0 {
++        return Err(ClipboardDecodeError::MultiItemUnsupported);
++    }
+     Ok(ClipboardDecoded { mime, text })
+ }
+ 
+@@ -44,7 +47,7 @@ pub fn from_chromium(data: &Vec<u8>) -> Result<ClipboardDecoded, ClipboardDecode
+     let mut data = &**data;
+     let mut size_buf = [0; 4];
+     data.read_exact(&mut size_buf)?;
+-    if u32::from_le_bytes(size_buf) as usize != data.len() + 4 {
++    if u32::from_le_bytes(size_buf) as usize != data.len() {
+         return Err(ClipboardDecodeError::UnexpectedFormat);
+     }
+     data.read_exact(&mut size_buf)?;
+@@ -54,13 +57,14 @@ pub fn from_chromium(data: &Vec<u8>) -> Result<ClipboardDecoded, ClipboardDecode
+     data.read_exact(&mut size_buf)?;
+     let mime_length = (u32::from_le_bytes(size_buf) as usize) * 2;
+     let (mime, mut data) = data
+-        .split_at_checked(mime_length)
++        .split_at_checked(mime_length.next_multiple_of(4))
+         .ok_or_else(|| std::io::Error::from(std::io::ErrorKind::UnexpectedEof))?;
+-    let mime: &[u16] = bytemuck::try_cast_slice(mime).map_err(ClipboardDecodeError::Alignment)?;
++    let mime: &[u16] =
++        bytemuck::try_cast_slice(&mime[..mime_length]).map_err(ClipboardDecodeError::Alignment)?;
+     let mime = String::from_utf16_lossy(mime);
+ 
+     data.read_exact(&mut size_buf)?;
+-    let text_length = (u32::from_be_bytes(size_buf) as usize) * 2;
++    let text_length = (u32::from_le_bytes(size_buf) as usize) * 2;
+     let (text, _rest) = data
+         .split_at_checked(text_length)
+         .ok_or_else(|| std::io::Error::from(std::io::ErrorKind::UnexpectedEof))?;
+@@ -68,3 +72,87 @@ pub fn from_chromium(data: &Vec<u8>) -> Result<ClipboardDecoded, ClipboardDecode
+     let text = String::from_utf16_lossy(text);
+     Ok(ClipboardDecoded { mime, text })
+ }
++
++#[cfg(test)]
++mod tests {
++    use super::super::copy::{to_chromium, to_firefox};
++    use super::*;
++
++    const MIME: &str = "application/x-vnd.google-docs-drawings-object+wrapped";
++    const INPUTS: &[&str] = &[
++        "sqrt(-g) > 0",
++        "sqrt(-g) >= 0",
++        "α ∫ 日本語",
++        "α ∫ 日本語!",
++        "𝔽",
++        "𝔽 😀",
++        r#"pLaTen-$ alpha + "日本語" $-3-pLaTen"#,
++        "",
++    ];
++
++    #[test]
++    fn inputs_cover_odd_and_even_lengths() {
++        let odd = |s: &&str| s.encode_utf16().count() % 2 == 1;
++        assert!(INPUTS.iter().any(odd));
++        assert!(!INPUTS.iter().all(odd));
++    }
++
++    #[test]
++    fn chromium_round_trip() {
++        for &s in INPUTS {
++            let bytes = to_chromium(s);
++            let d = from_chromium(&bytes).unwrap();
++            assert_eq!(d.mime, MIME);
++            assert_eq!(d.text, s);
++        }
++    }
++
++    #[test]
++    fn chromium_layout() {
++        for &s in INPUTS {
++            let bytes = to_chromium(s);
++            let u32_at = |i: usize| u32::from_le_bytes(bytes[i..i + 4].try_into().unwrap());
++            assert_eq!(bytes.len() % 4, 0, "{s:?}");
++            assert_eq!(u32_at(0) as usize, bytes.len() - 4);
++            assert_eq!(u32_at(4), 1);
++            assert_eq!(u32_at(8) as usize, MIME.encode_utf16().count());
++            let text_len_at = 12 + (MIME.len() * 2).next_multiple_of(4);
++            assert_eq!(
++                u32_at(text_len_at) as usize,
++                s.encode_utf16().count(),
++                "{s:?}"
++            );
++        }
++    }
++
++    #[test]
++    fn firefox_round_trip() {
++        for &s in INPUTS {
++            let bytes = to_firefox(s);
++            let d = from_firefox(&bytes).unwrap();
++            assert_eq!(d.mime, MIME);
++            assert_eq!(d.text, s);
++        }
++    }
++
++    #[test]
++    fn firefox_layout() {
++        for &s in INPUTS {
++            let bytes = to_firefox(s);
++            let u32_at = |i: usize| u32::from_be_bytes(bytes[i..i + 4].try_into().unwrap());
++            assert_eq!(u32_at(0), 1);
++            assert_eq!(u32_at(4) as usize, MIME.len() * 2);
++            let text_len_at = 8 + MIME.len() * 2;
++            assert_eq!(
++                u32_at(text_len_at) as usize,
++                s.encode_utf16().count() * 2,
++                "{s:?}"
++            );
++            assert_eq!(&bytes[bytes.len() - 4..], &[0; 4]);
++            assert_eq!(
++                bytes.len(),
++                text_len_at + 4 + s.encode_utf16().count() * 2 + 4
++            );
++        }
++    }
++}
