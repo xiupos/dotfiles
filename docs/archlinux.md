@@ -317,3 +317,7 @@ install via [steam](#apps); see [vrc.md](vrc.md)
 paru -S xtool
 xtool sdk install ~/Downloads/Xcode_xx.x.xip
 ```
+
+## Cider
+
+see [taproom.cider.sh](https://taproom.cider.sh/downloads)
