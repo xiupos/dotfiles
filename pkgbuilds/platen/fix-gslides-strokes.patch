@@ -1,0 +1,118 @@
+diff --git a/svg-to-google-drawings/src/lib.rs b/svg-to-google-drawings/src/lib.rs
+index 12c928f..1148bdb 100644
+--- a/svg-to-google-drawings/src/lib.rs
++++ b/svg-to-google-drawings/src/lib.rs
+@@ -48,7 +48,7 @@ impl GDPastable {
+         let mut visitor = |node: &usvg::Node| match node {
+             usvg::Node::Group(_) => {}
+             usvg::Node::Path(path) => {
+-                if let Some(c) = SimplifiedPath::convert_from_svg(path, &mut stroker) {
++                for c in SimplifiedPath::convert_from_svg(path, &mut stroker) {
+                     id_counter += 1;
+                     paths.push((c, ObjectId(hash_shared, id_counter)));
+                 }
+@@ -71,43 +71,80 @@ impl GDPastable {
+ }
+ 
+ impl SimplifiedPath {
++    // A filled and stroked SVG path becomes two shapes: Google Drawings gets fills only
+     fn convert_from_svg(
+         usvg_path: &usvg::Path,
+         path_stroker: &mut tiny_skia::PathStroker,
+-    ) -> Option<Self> {
++    ) -> Vec<Self> {
+         if !usvg_path.is_visible() {
+-            return None;
++            return Vec::new();
+         }
+         let path = usvg_path.data();
+         let tf = usvg_path.abs_transform();
+-        let Some(path) = path.to_owned().transform(tf) else {
+-            log::warn!("path transform failed.");
+-            return None;
+-        };
+-        if let Some(fill) = usvg_path.fill() {
++        let fill = usvg_path.fill().and_then(|fill| {
+             Some(Self {
+-                path,
++                path: to_cubics(&path.clone().transform(tf)?)?,
+                 fill: CustomFill::Usvg(fill.to_owned()),
+             })
+-        } else {
+-            let orig_stroke = usvg_path.stroke();
+-            let stroke = orig_stroke.map(|s| s.to_tiny_skia()).unwrap_or_default();
+-            if let Some(newpath) = path_stroker.stroke(&path, &stroke, 1.0) {
+-                Some(Self {
+-                    path: newpath,
+-                    fill: CustomFill::FromStroke {
+-                        paint: orig_stroke
+-                            .map(|s| s.paint().to_owned())
+-                            .unwrap_or_else(|| usvg::Paint::Color(usvg::Color::black())),
+-                        opacity: orig_stroke.map(|s| s.opacity().get()).unwrap_or(1.0),
+-                    },
+-                })
+-            } else {
+-                log::warn!("path stroking returns None: {path:?}.");
+-                None
++        });
++        let stroke = usvg_path.stroke().and_then(|stroke| {
++            let ts = stroke.to_tiny_skia();
++            // The stroker ignores dashes
++            let dashed = match &ts.dash {
++                Some(dash) => path.dash(dash, 1.0)?,
++                None => path.clone(),
++            };
++            // Stroking before the transform keeps the width in the path's own units
++            let outline = path_stroker.stroke(&dashed, &ts, 1.0)?.transform(tf)?;
++            Some(Self {
++                path: to_cubics(&outline)?,
++                fill: CustomFill::FromStroke {
++                    paint: stroke.paint().to_owned(),
++                    opacity: stroke.opacity().get(),
++                },
++            })
++        });
++        let (fill, stroke) = (fill.into_iter(), stroke.into_iter());
++        match usvg_path.paint_order() {
++            usvg::PaintOrder::FillAndStroke => fill.chain(stroke).collect(),
++            usvg::PaintOrder::StrokeAndFill => stroke.chain(fill).collect(),
++        }
++    }
++}
++
++// Google Drawings has no quadratic segment, and the stroker emits them for curves
++fn to_cubics(path: &tiny_skia::Path) -> Option<tiny_skia::Path> {
++    let mut pb = tiny_skia::PathBuilder::new();
++    let (mut start, mut last) = (Point::zero(), Point::zero());
++    for seg in path.segments() {
++        match seg {
++            tiny_skia::PathSegment::MoveTo(p) => {
++                pb.move_to(p.x, p.y);
++                (start, last) = (p, p);
++            }
++            tiny_skia::PathSegment::LineTo(p) => {
++                pb.line_to(p.x, p.y);
++                last = p;
++            }
++            tiny_skia::PathSegment::QuadTo(c, p) => {
++                let lerp = |a: Point, b: Point| {
++                    Point::from_xy(a.x + (b.x - a.x) * 2.0 / 3.0, a.y + (b.y - a.y) * 2.0 / 3.0)
++                };
++                let (c1, c2) = (lerp(last, c), lerp(p, c));
++                pb.cubic_to(c1.x, c1.y, c2.x, c2.y, p.x, p.y);
++                last = p;
++            }
++            tiny_skia::PathSegment::CubicTo(c1, c2, p) => {
++                pb.cubic_to(c1.x, c1.y, c2.x, c2.y, p.x, p.y);
++                last = p;
++            }
++            tiny_skia::PathSegment::Close => {
++                pb.close();
++                last = start;
+             }
+         }
+     }
++    pb.finish()
+ }
+ 
+ fn tree_iter<F: FnMut(&usvg::Node)>(parent: &usvg::Group, visitor: &mut F) {

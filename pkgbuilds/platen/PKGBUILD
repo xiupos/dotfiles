@@ -1,7 +1,7 @@
 pkgname=platen
 pkgver=0.2.0
 _tag=v$pkgver-release-1
-pkgrel=2
+pkgrel=4
 pkgdesc='Equation editor based on Typst'
 arch=(x86_64)
 url='https://platen.wisha.page/'
@@ -10,10 +10,14 @@ depends=(gcc-libs glib2 glibc gtk4 libadwaita openssl)
 makedepends=(cargo git meson)
 source=("git+https://tangled.org/wisha.page/platen#tag=$_tag"
         fix-pasteback-clipboard.patch
-        fix-tex-preamble.patch)
+        fix-tex-preamble.patch
+        fix-package-download.patch
+        fix-gslides-strokes.patch)
 sha256sums=(SKIP
             5f401340da95ae2db993b9a207cf716f1292b629ecb3cc6e0dfbc827dc965158
-            bac52fab275eced84894ab57ac68a668bf5d7e16fb160e635a37efb5db65ed77)
+            bac52fab275eced84894ab57ac68a668bf5d7e16fb160e635a37efb5db65ed77
+            c11d970d228d478e9d00b0ce86f4f8122e6e093ec7ad25d1abfbe975dda8aea3
+            5805ca9e6ad589efd79ff11f32547305d0855310b5186c23a91097dd6802b402)
 
 prepare() {
   cd platen
@@ -21,6 +25,10 @@ prepare() {
   git apply ../fix-pasteback-clipboard.patch
   # Parses the LaTeX preamble with the input, so its macros apply
   git apply ../fix-tex-preamble.patch
+  # Shows the download prompt again after autocomplete hit a refused package download
+  git apply ../fix-package-download.patch
+  # Keeps the outlines, dashes, and curves of shapes pasted into Google Slides
+  git apply ../fix-gslides-strokes.patch
   cargo fetch --locked --target "$(rustc --print host-tuple)"
   # cargo.sh points CARGO_HOME into the build directory, away from the fetched crates
   sed -i -e '/CARGO_HOME=/d' -e 's/--release/--release --locked --offline/' build-aux/cargo.sh

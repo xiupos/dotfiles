@@ -1,0 +1,25 @@
+--- a/platen-app/src/workers/compiler_thread.rs
++++ b/platen-app/src/workers/compiler_thread.rs
+@@ -104,6 +104,10 @@
+         }
+     };
+ 
++    // A download refused in the last compile or autocomplete stays cached in the file store
++    if world.download_flag.load(std::sync::atomic::Ordering::Relaxed) == 2 {
++        world.reset();
++    }
+     world
+         .download_flag
+         .store(req.manual as _, std::sync::atomic::Ordering::Relaxed);
+@@ -152,10 +156,7 @@
+                 .download_flag
+                 .load(std::sync::atomic::Ordering::Relaxed)
+             {
+-                2 => {
+-                    world.reset();
+-                    CompileResultEnum::NeedDownload
+-                }
++                2 => CompileResultEnum::NeedDownload,
+                 _ => CompileResultEnum::Failed(None),
+             },
+             src: req.src,
