@@ -1,7 +1,7 @@
 pkgname=platen
 pkgver=0.2.0
 _tag=v$pkgver-release-1
-pkgrel=4
+pkgrel=5
 pkgdesc='Equation editor based on Typst'
 arch=(x86_64)
 url='https://platen.wisha.page/'
@@ -12,12 +12,14 @@ source=("git+https://tangled.org/wisha.page/platen#tag=$_tag"
         fix-pasteback-clipboard.patch
         fix-tex-preamble.patch
         fix-package-download.patch
-        fix-gslides-strokes.patch)
+        fix-gslides-strokes.patch
+        fix-plain-text-paste.patch)
 sha256sums=(SKIP
             5f401340da95ae2db993b9a207cf716f1292b629ecb3cc6e0dfbc827dc965158
             bac52fab275eced84894ab57ac68a668bf5d7e16fb160e635a37efb5db65ed77
             c11d970d228d478e9d00b0ce86f4f8122e6e093ec7ad25d1abfbe975dda8aea3
-            5805ca9e6ad589efd79ff11f32547305d0855310b5186c23a91097dd6802b402)
+            5805ca9e6ad589efd79ff11f32547305d0855310b5186c23a91097dd6802b402
+            d8a8ac1d9791e61154ce7e07601b32a210c6f5d7e620f3d8eb8885ac908fb464)
 
 prepare() {
   cd platen
@@ -29,6 +31,8 @@ prepare() {
   git apply ../fix-package-download.patch
   # Keeps the outlines, dashes, and curves of shapes pasted into Google Slides
   git apply ../fix-gslides-strokes.patch
+  # Pastes HTML that is not from Google Slides as text, and adds Ctrl+Shift+V for plain text
+  git apply ../fix-plain-text-paste.patch
   cargo fetch --locked --target "$(rustc --print host-tuple)"
   # cargo.sh points CARGO_HOME into the build directory, away from the fetched crates
   sed -i -e '/CARGO_HOME=/d' -e 's/--release/--release --locked --offline/' build-aux/cargo.sh

@@ -1,0 +1,80 @@
+diff --git a/pasteback/src/lib.rs b/pasteback/src/lib.rs
+index 9ac8c22..8538657 100644
+--- a/pasteback/src/lib.rs
++++ b/pasteback/src/lib.rs
+@@ -77,7 +77,11 @@ fn process_wrapper_paste(
+                 Ok(Some(res))
+             } else {
+                 data.seek(std::io::SeekFrom::Start(0))?;
+-                google::process_gslides_html(data).context("failed to paste from Google Slides")
++                // Every app's HTML lands here, and most is not XML (VSCode writes `&nbsp;`)
++                google::process_gslides_html(data).or_else(|e| {
++                    log::debug!("not a Google Slides paste: {e:?}");
++                    Ok(None)
++                })
+             }
+         }
+         "text/uri-list" => process_file_uri(&data.into()?),
+diff --git a/platen-app/src/main_thread/input/paste.rs b/platen-app/src/main_thread/input/paste.rs
+index 8ec8362..1a42f27 100644
+--- a/platen-app/src/main_thread/input/paste.rs
++++ b/platen-app/src/main_thread/input/paste.rs
+@@ -3,7 +3,7 @@ use std::borrow::Cow;
+ use gtk::{
+     gdk::{ContentFormats, prelude::DisplayExt},
+     glib::{signal_stop_emission_by_name, types::StaticType},
+-    prelude::{TextBufferExt, TextViewExt},
++    prelude::{TextBufferExt, TextViewExt, WidgetExt},
+ };
+ 
+ use crate::{main_thread::Main, types::EmbedInfo};
+@@ -33,11 +33,32 @@ impl PasteHandler {
+                 }
+             }
+         });
++        let plain = gtk::ShortcutController::new();
++        plain.add_shortcut(gtk::Shortcut::new(
++            gtk::ShortcutTrigger::parse_string("<Control><Shift>v"),
++            Some(gtk::CallbackAction::new({
++                let shared = main.shared.clone();
++                move |_, _| {
++                    shared.dispatch_task(|main, ui| ui.input.paste.paste_plain(main));
++                    gtk::glib::Propagation::Stop
++                }
++            })),
++        ));
++        tv.add_controller(plain);
+         Self {
+             buffer: tv.buffer(),
+             clipboard,
+         }
+     }
++    fn paste_plain(&self, main: &Main) {
++        let shared = main.shared.clone();
++        self.clipboard
++            .read_text_async(Option::<&gtk::gio::Cancellable>::None, move |r| {
++                shared.dispatch_task_arg(move |main, ui| {
++                    ui.input.paste.on_paste_fallback(main, r);
++                })
++            });
++    }
+     pub fn on_paste_start(&mut self, main: &Main) {
+         if self
+             .clipboard
+@@ -124,15 +145,7 @@ impl PasteHandler {
+                     .formats()
+                     .contain_mime_type(pasteback::TEXT_PLAIN)
+                 {
+-                    let shared = main.shared.clone();
+-                    ui.input.paste.clipboard.read_text_async(
+-                        Option::<&gtk::gio::Cancellable>::None,
+-                        move |r| {
+-                            shared.dispatch_task_arg(move |main, ui| {
+-                                ui.input.paste.on_paste_fallback(main, r);
+-                            })
+-                        },
+-                    );
++                    ui.input.paste.paste_plain(main);
+                 } else {
+                     const HELP_URI: &str = "https://platen.wisha.page/help#pasteback-not-found";
+                     main.shared.send_toast_with_uri(
