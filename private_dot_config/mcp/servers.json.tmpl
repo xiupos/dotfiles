@@ -1,23 +1,5 @@
 {
   "mcpServers": {
-    "inspirehep": {
-      "command": "uvx",
-      "args": [
-        "--from",
-        "git+https://github.com/MohamedElashri/inspirehep-mcp",
-        "inspirehep-mcp"
-      ]
-    },
-    "arxiv-latex": {
-      "command": "uvx",
-      "args": [
-        "--from",
-        "git+https://github.com/takashiishida/arxiv-latex-mcp",
-        "--with",
-        "mcp<2",
-        "arxiv-latex-mcp"
-      ]
-    },
     "obsidian-notes": {
       "command": "npx",
       "args": [
@@ -55,23 +37,6 @@
         "-e",
         "GITHUB_LOCKDOWN_MODE=1",
         "ghcr.io/github/github-mcp-server"
-      ]
-    },
-    "grafana": {
-      "command": "uvx",
-      "args": [
-        "mcp-grafana"
-      ],
-      "env": {
-        "GRAFANA_URL": "https://monitor.tail7b2934.ts.net/"
-      }
-    },
-    "wayback-machine": {
-      "command": "{{ .chezmoi.homeDir }}/.local/bin/with-secrets",
-      "args": [
-        "npx",
-        "-y",
-        "mcp-wayback-machine"
       ]
     },
     "claude-univ": {
