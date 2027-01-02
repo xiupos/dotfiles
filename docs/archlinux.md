@@ -301,6 +301,14 @@ systemctl --user start uxplay
 
 password: `pw` in `~/.config/uxplayrc`
 
+## hdmi capture
+
+```bash
+paru -S zenity mpv
+```
+
+- `hdmi-view`: view a USB HDMI capture
+
 ## texlive
 
 see [texlive](texlive.md)

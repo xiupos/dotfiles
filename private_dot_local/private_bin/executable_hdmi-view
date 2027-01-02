@@ -1,0 +1,40 @@
+#!/usr/bin/env bash
+# hdmi-view: pick a video device with zenity and view it in mpv, with its audio
+# Requires: zenity mpv jq pipewire (pw-loopback) libpulse (pactl)
+
+# List video devices (index 0 = the video node; skip metadata nodes)
+rows=()
+for d in /sys/class/video4linux/video*; do
+  [[ "$(cat "$d/index" 2>/dev/null)" == 0 ]] || continue
+  rows+=("/dev/${d##*/}" "$(cat "$d/name")")
+done
+if (( ${#rows[@]} == 0 )); then
+  zenity --error --text="No video devices found"
+  exit 1
+fi
+
+# Device picker (exit on cancel)
+dev=$(zenity --list --title="HDMI Capture" --text="Select a device to view" \
+  --column="Device" --column="Name" --width=480 --height=360 \
+  "${rows[@]}") || exit 0
+[[ -n "$dev" ]] || exit 0
+
+# Find the audio input on the same USB device and play it through the speakers
+usb=$(readlink -f "/sys/class/video4linux/${dev##*/}/device/..")
+for c in "$usb"/*/sound/card*; do
+  [[ -d "$c" ]] || continue
+  src=$(pactl -f json list sources | jq -r --arg c "${c##*card}" '
+    first(.[] | select((.name | startswith("alsa_input."))
+      and ((.properties["alsa.card"] // .properties["api.alsa.pcm.card"]) == $c)) | .name) // empty')
+  if [[ -n "$src" ]]; then
+    pw-loopback -C "$src" &
+    trap "kill $! 2>/dev/null" EXIT
+    break
+  fi
+done
+
+mpv "av://v4l2:$dev" --profile=low-latency --untimed \
+  --demuxer-lavf-o=input_format=mjpeg,video_size=1920x1080,framerate=30 \
+  --autofit=70% --wayland-edge-pixels-pointer=40 \
+  --title="HDMI Capture" \
+  || zenity --error --text="Could not open $dev"
